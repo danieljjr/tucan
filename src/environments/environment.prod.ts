@@ -1,6 +1,8 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://bingo-backend-prod-d92624b805f6.herokuapp.com/bingo',
+  // Relativo: Netlify hace de proxy hacia Heroku (ver netlify.toml).
+  // Mismo origen que el front → sin CORS y cookies first-party.
+  apiUrl: '/api',
   firebase: {
     apiKey: 'AIzaSyCR1cudxe8MlUVOrNbmukHRu5JDw_ErRFg',
     authDomain: 'tucan-de-oro-32245.firebaseapp.com',
