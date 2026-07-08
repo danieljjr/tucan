@@ -1,0 +1,31 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff08a"></stop>
+      <stop offset="45%" stop-color="#f6c339"></stop>
+      <stop offset="100%" stop-color="#b97900"></stop>
+    </linearGradient>
+
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur"></feGaussianBlur>
+      <feMerge>
+        <feMergeNode in="blur"></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g fill="url(#gold)" filter="url(#glow)">
+    <circle cx="430" cy="310" r="105"></circle>
+
+    <path d="M250 665
+             C255 535 330 455 430 455
+             C520 455 590 520 608 625
+             C610 640 600 655 584 655
+             H274
+             C260 655 250 675 250 665Z"></path>
+
+    <rect x="645" y="505" width="75" height="255" rx="20"></rect>
+    <rect x="555" y="595" width="255" height="75" rx="20"></rect>
+  </g>
+</svg>

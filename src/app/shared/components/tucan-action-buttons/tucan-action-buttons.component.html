@@ -1,0 +1,13 @@
+<div class="actions">
+  @if (showEdit) {
+    <button type="button" class="icon-btn edit" matTooltip="Editar" (click)="edit.emit()">
+      <mat-icon>edit</mat-icon>
+    </button>
+  }
+
+  @if (showDelete) {
+    <button type="button" class="icon-btn delete" matTooltip="Eliminar" (click)="delete.emit()">
+      <mat-icon>delete</mat-icon>
+    </button>
+  }
+</div>

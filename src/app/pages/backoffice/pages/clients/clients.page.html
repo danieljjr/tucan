@@ -1,0 +1,185 @@
+<app-tucan-table-card
+  title="Clientes"
+  description="Administrá los clientes registrados en la plataforma."
+  newLabel="Nuevo cliente"
+  searchPlaceholder="Buscar por nombre, correo o teléfono..."
+  (newClicked)="createClient()"
+  (searchChanged)="filterClients($event)"
+>
+  @if (isCashier) {
+    <div filters class="clients-status-toggle">
+      <button
+        type="button"
+        class="cst-btn"
+        [class.cst-btn--active]="selectedClientStatus === 'active'"
+        (click)="onStatusToggle('active')"
+      >
+        Activos
+      </button>
+      <button
+        type="button"
+        class="cst-btn"
+        [class.cst-btn--active]="selectedClientStatus === 'waiting'"
+        (click)="onStatusToggle('waiting')"
+      >
+        En espera
+      </button>
+    </div>
+  }
+
+  <!-- MOBILE -->
+  <div mobile>
+    @if (loading) {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    }
+
+    @if (error) {
+      <p class="error-msg">{{ error }}</p>
+    }
+
+    @for (client of filteredClients; track client.uuid) {
+      <article class="bo-mobile-card"
+        [class.bo-mobile-card--selected]="selectedClient?.uuid === client.uuid"
+        (click)="selectClient(client)"
+      >
+
+        <header class="bo-mobile-header">
+          <div class="client-name">
+            <strong>{{ client.name }}</strong>
+          </div>
+          <div class="actions-cell">
+            @if (isCashier) {
+              <button type="button" class="icon-btn bingo" matTooltip="Ver cartones"
+                (click)="goToCartones(client); $event.stopPropagation()">
+                <mat-icon>grid_on</mat-icon>
+              </button>
+            }
+            @if (isWaiting(client)) {
+              <button type="button" class="icon-btn register" matTooltip="Registrar" (click)="registerClient(client)">
+                <mat-icon>how_to_reg</mat-icon>
+              </button>
+            }
+            <app-tucan-action-buttons
+              (edit)="updateClient(client)"
+              (delete)="deleteClient(client)"
+              [showEdit]="canEdit"
+              [showDelete]="canDelete"
+            />
+          </div>
+        </header>
+
+        <div class="bo-mobile-row">
+          <span>Correo</span>
+          <strong>{{ client.email }}</strong>
+        </div>
+
+        <div class="bo-mobile-row">
+          <span>Teléfono</span>
+          <strong>{{ client.telephone }}</strong>
+        </div>
+
+        <div class="bo-mobile-row">
+          <span>Estado</span>
+          <strong>
+            <span class="status" [ngClass]="statusClass(resolveStatus(client))">
+              {{ resolveStatus(client) }}
+            </span>
+          </strong>
+        </div>
+
+        <button class="view-more-btn" type="button" (click)="updateClient(client)">
+          Ver más
+        </button>
+
+      </article>
+    }
+  </div>
+
+  <!-- DESKTOP TABLE -->
+  @if (loading) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  @if (error) {
+    <p class="error-msg">{{ error }}</p>
+  }
+
+  <table mat-table [dataSource]="filteredClients" class="clients-table">
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let client">{{ client.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>Correo</th>
+      <td mat-cell *matCellDef="let client">{{ client.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="telephone">
+      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+      <td mat-cell *matCellDef="let client">{{ client.telephone }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let client">
+        <span class="status" [ngClass]="statusClass(resolveStatus(client))">
+          {{ resolveStatus(client) }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let client">
+        <div class="actions-cell">
+          @if (isCashier) {
+            <button type="button" class="icon-btn bingo" matTooltip="Ver cartones"
+              (click)="goToCartones(client); $event.stopPropagation()">
+              <mat-icon>grid_on</mat-icon>
+            </button>
+          }
+          @if (isWaiting(client)) {
+            <button type="button" class="icon-btn register" matTooltip="Registrar" (click)="registerClient(client)">
+              <mat-icon>how_to_reg</mat-icon>
+            </button>
+          }
+          <app-tucan-action-buttons
+            (edit)="updateClient(client)"
+            (delete)="deleteClient(client)"
+            [showEdit]="canEdit"
+            [showDelete]="canDelete"
+          />
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"
+      [class.row--selected]="selectedClient?.uuid === row.uuid"
+      (click)="selectClient(row)"
+      [style.cursor]="isCashier ? 'pointer' : 'default'"
+    ></tr>
+
+  </table>
+
+</app-tucan-table-card>
+
+<!-- ── Barra de asignación (solo cajero) ── -->
+@if (isCashier && selectedClient) {
+  <div class="assign-bar">
+    <div class="assign-bar-info">
+      <mat-icon>person</mat-icon>
+      <span>{{ selectedClient.name }}</span>
+    </div>
+    <button class="assign-bar-btn" type="button" (click)="goToAssign()">
+      <mat-icon>assignment</mat-icon>
+      Asignar sorteo
+    </button>
+  </div>
+}

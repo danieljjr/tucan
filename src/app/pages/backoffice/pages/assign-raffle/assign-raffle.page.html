@@ -1,0 +1,275 @@
+<div class="ar-page">
+
+  <!-- ── INFO DEL CLIENTE ── -->
+  @if (client) {
+    <div class="ar-client-card">
+      <div class="ar-client-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="ar-client-info">
+        <span class="ar-client-name">{{ client.name }}</span>
+        <span class="ar-client-email">{{ client.email }}</span>
+      </div>
+      <div class="ar-client-coins" [class.ar-client-coins--low]="exceedsCoins">
+        <div class="ar-coins-row">
+          <mat-icon>monetization_on</mat-icon>
+          <div>
+            <span class="ar-coins-label">Mis monedas disponibles</span>
+            <span class="ar-coins-value">{{ cashierCoins | number }}</span>
+          </div>
+        </div>
+        @if (exceedsCoins) {
+          <span class="ar-coins-over">Excede el límite</span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ── SLIDER DE SORTEOS ── -->
+  <section class="ar-slider-section">
+    @if (loadingRaffles) {
+      <div class="ar-loading"><mat-spinner diameter="36"></mat-spinner></div>
+    }
+
+    <div class="ar-slider" #sliderRef
+      (mousedown)="onSliderMouseDown($event)"
+      (mousemove)="onSliderMouseMove($event)"
+      (mouseup)="onSliderMouseUp()"
+      (mouseleave)="onSliderMouseLeave()"
+    >
+      @for (raffle of raffles; track raffle.uuid) {
+        <div
+          class="ar-slide"
+          [class.ar-slide--active]="selectedRaffle?.uuid === raffle.uuid"
+          [class.ar-slide--assigned]="getQty(raffle.uuid) > 0"
+          (click)="onSlideClick(raffle)"
+        >
+          @if (raffle.imgUrl) {
+            <img [src]="raffle.imgUrl" [alt]="raffle.name" class="ar-slide-img" />
+          } @else {
+            <div class="ar-slide-empty">
+              <mat-icon>confirmation_number</mat-icon>
+            </div>
+          }
+          <span class="ar-slide-name">{{ raffle.name }}</span>
+          @if (getQty(raffle.uuid) > 0) {
+            <span class="ar-slide-badge">{{ getQty(raffle.uuid) }}</span>
+          }
+        </div>
+      }
+
+      @if (!loadingRaffles && raffles.length === 0) {
+        <p class="ar-empty-msg">No hay sorteos disponibles.</p>
+      }
+    </div>
+  </section>
+
+  <!-- ── DETALLE + ASIGNACIÓN DEL SORTEO SELECCIONADO ── -->
+  @if (selectedRaffle) {
+    <section class="ar-detail">
+      <h2 class="ar-detail-title">{{ selectedRaffle.name }}</h2>
+
+      <div class="ar-detail-meta">
+        <span class="ar-meta-item">
+          <mat-icon>monetization_on</mat-icon>
+          Costo por cartón: <strong>{{ selectedRaffle.cost | number }}</strong>
+        </span>
+        <span class="ar-meta-item">
+          <mat-icon>confirmation_number</mat-icon>
+          Cartones por compra: <strong>{{ selectedRaffle.qty }}</strong>
+        </span>
+        <span class="ar-meta-item">
+          <mat-icon>event</mat-icon>
+          Fecha: <strong>{{ selectedRaffle.date | tucanDate }}</strong>
+        </span>
+      </div>
+
+      <div class="ar-detail-cols">
+        <!-- Boosting -->
+        <div class="ar-detail-col">
+          <h3 class="ar-col-title">
+            <mat-icon>trending_up</mat-icon>
+            Boosting
+          </h3>
+          @if (selectedRaffle.boosting && selectedRaffle.boosting.length > 0) {
+            <table class="ar-info-table">
+              <thead>
+                <tr><th>Cartones</th><th>Extra</th></tr>
+              </thead>
+              <tbody>
+                @for (b of selectedRaffle.boosting; track $index) {
+                  <tr><td>{{ b.qty }}</td><td>+{{ b.percentage }}%</td></tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="ar-no-data">Sin boosting.</p>
+          }
+        </div>
+
+        <!-- Premios -->
+        <div class="ar-detail-col">
+          <h3 class="ar-col-title">
+            <mat-icon>emoji_events</mat-icon>
+            Premios
+          </h3>
+          @if (selectedRaffle.prize && selectedRaffle.prize.length > 0) {
+            <table class="ar-info-table">
+              <thead>
+                <tr><th>#</th><th>Tipo</th><th>Premio</th></tr>
+              </thead>
+              <tbody>
+                @for (p of selectedRaffle.prize; track $index) {
+                  <tr>
+                    <td>#{{ p.order }}</td>
+                    <td>{{ resolveWinningType(p.type) }}</td>
+                    <td>{{ p.prize | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="ar-no-data">Sin premios.</p>
+          }
+        </div>
+      </div>
+
+      <!-- ── Asignar cartones ── -->
+      <div class="ar-assign-qty">
+        <h3 class="ar-col-title">
+          <mat-icon>add_card</mat-icon>
+          Asignar cartones
+        </h3>
+
+        <div class="ar-qty-row">
+          <div class="ar-qty-field" [class.ar-qty-field--error]="exceedsForRaffle(selectedRaffle)">
+            <button type="button" class="ar-qty-btn"
+              (click)="setQty(selectedRaffle.uuid, getQty(selectedRaffle.uuid) - 1)">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <input
+              type="number"
+              class="ar-qty-input"
+              min="0"
+              [max]="selectedRaffle.qty"
+              [ngModel]="getQty(selectedRaffle.uuid)"
+              (ngModelChange)="setQty(selectedRaffle.uuid, $event)"
+            />
+            <button type="button" class="ar-qty-btn"
+              (click)="setQty(selectedRaffle.uuid, getQty(selectedRaffle.uuid) + 1)">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <div class="ar-qty-cost">
+            <span class="ar-qty-cost-label">Costo total</span>
+            <span class="ar-qty-cost-value">{{ getCost(selectedRaffle) | number }}</span>
+            <mat-icon class="ar-qty-cost-icon">monetization_on</mat-icon>
+          </div>
+        </div>
+
+        @if (exceedsForRaffle(selectedRaffle)) {
+          <p class="ar-qty-error">
+            <mat-icon>error_outline</mat-icon>
+            Excede el límite de monedas disponibles del cliente.
+          </p>
+        }
+      </div>
+
+      <!-- ── Cambios de cartón ── -->
+      @if (selectedRaffle.changeAmount != null) {
+        <div class="ar-assign-qty">
+          <h3 class="ar-col-title">
+            <mat-icon>sync</mat-icon>
+            Cambios de cartón
+            <span class="ar-change-unit">₡{{ selectedRaffle.changeAmount | number }} c/u</span>
+          </h3>
+
+          <div class="ar-qty-row">
+            <div class="ar-qty-field ar-qty-field--change">
+              <button type="button" class="ar-qty-btn"
+                (click)="setChangeQty(selectedRaffle.uuid, getChangeQty(selectedRaffle.uuid) - 1)">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <input
+                type="number"
+                class="ar-qty-input"
+                min="0"
+                [ngModel]="getChangeQty(selectedRaffle.uuid)"
+                (ngModelChange)="setChangeQty(selectedRaffle.uuid, $event)"
+              />
+              <button type="button" class="ar-qty-btn"
+                (click)="setChangeQty(selectedRaffle.uuid, getChangeQty(selectedRaffle.uuid) + 1)">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+
+            <div class="ar-qty-cost">
+              <span class="ar-qty-cost-label">Costo total</span>
+              <span class="ar-qty-cost-value">{{ getChangeCost(selectedRaffle) | number }}</span>
+              <mat-icon class="ar-qty-cost-icon">monetization_on</mat-icon>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- ── RESUMEN DE ASIGNACIONES ── -->
+  @if (totalCost > 0) {
+    <section class="ar-summary">
+      <h3 class="ar-col-title">
+        <mat-icon>receipt_long</mat-icon>
+        Resumen
+      </h3>
+      <div class="ar-summary-list">
+        @for (raffle of raffles; track raffle.uuid) {
+          @if (getQty(raffle.uuid) > 0) {
+            <div class="ar-summary-row">
+              <span class="ar-summary-name">{{ raffle.name }}</span>
+              <span class="ar-summary-qty">{{ getQty(raffle.uuid) }} cartón(es)</span>
+              <span class="ar-summary-cost">{{ getCost(raffle) | number }} <mat-icon>monetization_on</mat-icon></span>
+            </div>
+          }
+          @if (getChangeQty(raffle.uuid) > 0) {
+            <div class="ar-summary-row">
+              <span class="ar-summary-name">
+                <mat-icon class="ar-summary-change-icon">sync</mat-icon>
+                {{ raffle.name }}
+              </span>
+              <span class="ar-summary-qty">{{ getChangeQty(raffle.uuid) }} cambio(s)</span>
+              <span class="ar-summary-cost">{{ getChangeCost(raffle) | number }} <mat-icon>monetization_on</mat-icon></span>
+            </div>
+          }
+        }
+      </div>
+      <div class="ar-summary-total" [class.ar-summary-total--over]="exceedsCoins">
+        <span>Total</span>
+        <span>{{ totalCost | number }} <mat-icon>monetization_on</mat-icon></span>
+      </div>
+    </section>
+  }
+
+  @if (error) {
+    <p class="ar-error">{{ error }}</p>
+  }
+
+  <!-- ── BOTÓN ASIGNAR ── -->
+  <div class="ar-footer">
+    <button
+      class="ar-submit-btn"
+      type="button"
+      [disabled]="!hasAssignments || assigning"
+      (click)="assignRaffles()"
+    >
+      @if (assigning) {
+        <mat-spinner diameter="20" class="ar-btn-spinner"></mat-spinner>
+        Asignando...
+      } @else {
+        <mat-icon>assignment_turned_in</mat-icon>
+        Asignar sorteos
+      }
+    </button>
+  </div>
+
+</div>

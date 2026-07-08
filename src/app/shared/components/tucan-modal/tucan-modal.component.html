@@ -1,0 +1,23 @@
+<div class="tucan-modal" [class.shake]="shake" [style.maxWidth]="maxWidth">
+
+  @if (showBrand) {
+    <button class="close-btn" type="button" (click)="closed.emit()">×</button>
+    <div class="modal-brand-row">
+      <img class="modal-brand-logo" src="assets/images/logo-tucan.png" alt="Tucán de Oro" width="120" height="120" />
+      <h2 class="modal-brand-title">{{ title }}</h2>
+    </div>
+  } @else {
+    <button class="close-btn" type="button" (click)="closed.emit()">×</button>
+    <h2>{{ title }}</h2>
+  }
+
+  <ng-content></ng-content>
+
+  <ng-content select="[modal-pre-submit]"></ng-content>
+
+  @if (submitLabel) {
+    <button class="save-btn" type="submit">{{ submitLabel }}</button>
+  }
+
+  <ng-content select="[modal-footer]"></ng-content>
+</div>

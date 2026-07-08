@@ -1,0 +1,417 @@
+
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+}
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* GOOGLE FONTS */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&family=Teko:wght@500;600;700&display=swap');
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/palettes/dark.system.css';
+
+/* =======================================================
+   GLOBAL THEME VARIABLES
+======================================================= */
+
+:root {
+  /* COLORS */
+  --gold: #f6c339;
+  --gold-light: #ffd95e;
+  --dark: #020805;
+  --green: #063d16;
+  --green-light: #0b5a22;
+  --border-gold: rgba(246, 195, 57, 0.65);
+  --red: #a32323;
+  --orange: #e8872a;
+
+  /* FONTS */
+  --font-bebas: 'Bebas Neue', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+
+  /* GLOBAL RADIUS */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* SHADOWS */
+  --shadow-gold: 0 0 24px rgba(246, 195, 57, 0.25);
+  --shadow-dark: 0 0 28px rgba(0, 0, 0, 0.45);
+
+  /* TRANSITIONS */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+}
+
+/* =======================================================
+   GLOBAL RESET
+======================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+ion-app,
+ion-content {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--dark);
+  color: white;
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+}
+
+/* =======================================================
+   TYPOGRAPHY
+======================================================= */
+
+h1,
+h2,
+h3,
+.title-font {
+  font-family: var(--font-title);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.jackpot-font {
+  font-family: var(--font-jackpot);
+}
+
+p,
+span,
+button,
+a,
+input {
+  font-family: var(--font-ui);
+}
+
+/* =======================================================
+   GLOBAL LINKS
+======================================================= */
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* =======================================================
+   GLOBAL SCROLLBAR
+======================================================= */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #03110a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    to bottom,
+    var(--gold-light),
+    var(--gold)
+  );
+  border-radius: 20px;
+}
+
+/* =======================================================
+   GLOBAL IMAGES
+======================================================= */
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* =======================================================
+   GLOBAL BUTTON TRANSITIONS
+======================================================= */
+
+button,
+.btn {
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast),
+    background var(--transition-fast);
+}
+
+button:hover,
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+/* =======================================================
+   GLOBAL CASINO CARD STYLE
+======================================================= */
+
+.casino-card {
+  background: rgba(0, 10, 5, 0.82);
+  border: 1px solid rgba(246, 195, 57, 0.35);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dark);
+}
+
+/* =======================================================
+   GLOBAL GLOW
+======================================================= */
+
+.gold-glow {
+  filter: drop-shadow(0 0 14px rgba(246, 195, 57, 0.35));
+}
+
+/* =======================================================
+   MOBILE IMPROVEMENTS
+======================================================= */
+
+@media (max-width: 768px) {
+  html,
+  body {
+    font-size: 14px;
+  }
+}
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.tucan-dialog-backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+/* =======================================================
+   GLOBAL MATERIAL MODALS / FORMS
+======================================================= */
+
+.mat-mdc-dialog-container {
+  overflow: visible !important;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  box-shadow: none !important;
+  border-radius: 18px !important;
+  overflow: visible !important;
+}
+
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: white;
+  --mdc-outlined-text-field-hover-outline-color: white;
+  --mdc-outlined-text-field-focus-outline-color: var(--green);
+
+  --mdc-outlined-text-field-label-text-color: white;
+  --mdc-outlined-text-field-focus-label-text-color: var(--gold-light);
+
+  --mdc-outlined-text-field-input-text-color: #ffffff;
+  --mdc-outlined-text-field-caret-color: var(--gold-light);
+
+  --mdc-icon-button-icon-color: var(--gold-light);
+  --mdc-filled-text-field-container-color: transparent;
+}
+
+.mat-mdc-input-element {
+  color: #ffffff !important;
+}
+
+.mat-mdc-input-element::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.mat-mdc-form-field-icon-prefix {
+  color: var(--gold-light) !important;
+  margin-right: 10px;
+}
+
+.mat-mdc-form-field-icon-prefix .mat-datepicker-toggle,
+.mat-mdc-form-field-icon-prefix .mat-datepicker-toggle .mat-mdc-icon-button,
+.mat-mdc-form-field-icon-prefix .mat-datepicker-toggle-default-icon {
+  color: var(--gold-light) !important;
+}
+
+.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: var(--green) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-floating-label {
+  color: var(--gold-light) !important;
+}
+
+.mdc-notched-outline__leading,
+.mdc-notched-outline__notch,
+.mdc-notched-outline__trailing {
+  border-color: white !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__notch {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__leading {
+  border-right: 0 !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-left: 0 !important;
+}
+
+.mat-mdc-form-field-error {
+  color: #fc4103 !important;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e8f5e9;
+  -webkit-box-shadow: 0 0 0 1000px rgba(4, 38, 14, 0.96) inset;
+  box-shadow: 0 0 0 1000px rgba(4, 38, 14, 0.96) inset;
+  caret-color: var(--gold-light);
+}
+
+/* ── Confirm dialog panel ── */
+.number-picker-panel .mat-mdc-dialog-container,
+.tucan-confirm-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.65);
+}
+
+.number-picker-panel .mdc-dialog__surface,
+.tucan-confirm-panel .mdc-dialog__surface {
+  background: transparent !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+/* =======================================================
+   TUCAN TOAST NOTIFICATIONS
+======================================================= */
+
+ion-toast.tucan-toast {
+  --border-radius: 12px;
+  --box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  font-family: var(--font-montserrat);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+ion-toast.tucan-toast--success {
+  --background: #0b5a22;
+  --color: #ffffff;
+  --button-color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(246, 195, 57, 0.3);
+}
+
+ion-toast.tucan-toast--error {
+  --background: #a32323;
+  --color: #ffffff;
+  --button-color: rgba(255, 255, 255, 0.75);
+}
+
+ion-toast.tucan-toast--info {
+  --background: #f6c339;
+  --color: #020805;
+  --button-color: rgba(2, 8, 5, 0.6);
+}
+
+.loading-wrapper {
+  visibility: hidden;
+}
+
+.loading-spinner {
+  visibility: visible;
+}
+
+ion-spinner {
+  --spinner-color: #a32323;
+  transform: scale(2);
+}
+
+.shake {
+  animation: modalShake 0.45s ease;
+}
+
+@keyframes modalShake {
+  0% { transform: translateX(0); }
+  10% { transform: translateX(-6px); }
+  20% { transform: translateX(6px); }
+  30% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  50% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+

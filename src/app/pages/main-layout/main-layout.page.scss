@@ -1,0 +1,28 @@
+:host {
+  --gold: #f6c339;
+  --gold-light: #ffe06b;
+  --dark: #020805;
+  --green: #063d16;
+  --border-gold: rgba(246, 195, 57, 0.65);
+}
+
+.landing {
+  min-height: 100vh;
+  color: #fff;
+  font-family: var(--font-montserrat);
+  background: url('/assets/images/jungle-bg.png') center / cover scroll;
+  padding: 0 16px 20px;
+}
+
+@media (min-width: 64em) {
+  .landing {
+    padding: 0 36px;
+    background-attachment: fixed;
+  }
+}
+
+@media (min-width: 80em) {
+  .landing {
+    padding: 0 36px 24px;
+  }
+}

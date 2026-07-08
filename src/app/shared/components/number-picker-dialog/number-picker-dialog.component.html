@@ -1,0 +1,34 @@
+<div class="picker-dialog">
+
+  <div class="picker-header">
+    <span>Ingresar número</span>
+  </div>
+
+  <div class="picker-body">
+    <div class="number-grid">
+      @for (n of numbers; track n) {
+        <button
+          class="num-btn"
+          [class.num-btn--drawn]="isDrawn(n)"
+          [class.num-btn--selected]="selected === n"
+          [disabled]="isDrawn(n)"
+          (click)="pick(n)"
+        >
+          {{ format(n) }}
+        </button>
+      }
+    </div>
+
+    @if (selected !== null) {
+      <div class="picker-selected">
+        Número seleccionado: <strong>{{ format(selected) }}</strong>
+      </div>
+    }
+  </div>
+
+  <div class="picker-footer">
+    <button class="btn-cancel" (click)="cancel()">Cancelar</button>
+    <button class="btn-ok" [disabled]="selected === null" (click)="ingresar()">Ingresar</button>
+  </div>
+
+</div>

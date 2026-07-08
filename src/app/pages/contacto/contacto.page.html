@@ -1,0 +1,44 @@
+<div class="contacto-content">
+
+  <div class="contacto-title">
+    <h1>Tu <span>Cajero</span></h1>
+    <p>Tu encargado personal de Tucán de Oro</p>
+  </div>
+
+  <!-- Cajero Card -->
+  <div class="cajero-card">
+    <div class="cajero-avatar">
+      <ion-icon name="person-outline"></ion-icon>
+    </div>
+
+    <div class="cajero-info">
+      <span class="cajero-label">Cajero encargado</span>
+      <h2 class="cajero-name">{{ cashierName }}</h2>
+    </div>
+
+    <div class="cajero-badge">
+      <span class="cajero-badge-dot"></span>
+      Disponible
+    </div>
+  </div>
+
+  <!-- Availability -->
+  <div class="info-card">
+    <ion-icon name="time-outline"></ion-icon>
+    <div>
+      <strong>Horario de atención</strong>
+      <span>Lunes a Viernes · 8:00 AM – 6:00 PM</span>
+    </div>
+  </div>
+
+  <!-- WhatsApp CTA -->
+  <a [href]="whatsappUrl" target="_blank" rel="noopener" class="whatsapp-btn">
+    <ion-icon name="logo-whatsapp"></ion-icon>
+    Contactar por WhatsApp
+  </a>
+
+  <p class="contacto-hint">
+    Hacé click para abrir una conversación directamente con tu cajero
+  </p>
+
+</div>

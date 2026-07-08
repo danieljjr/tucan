@@ -1,0 +1,95 @@
+<div class="sorteos-content">
+  <div class="sorteos-title">
+    <h1>Todos los <span>Sorteos</span></h1>
+    <p>Comprá tus cartones y participá para ganar</p>
+  </div>
+
+  @if (loading) {
+    <div class="sorteos-grid">
+      @for (i of [1,2,3,4]; track i) {
+        <article class="sorteo-card sorteo-card--skeleton"></article>
+      }
+    </div>
+  } @else if (groups.length === 0) {
+    <div class="sorteos-empty">
+      <ion-icon name="trophy-outline"></ion-icon>
+      <p>No hay sorteos disponibles en este momento</p>
+    </div>
+  } @else {
+    @for (group of groups; track group.typeUuid) {
+      <section class="sorteo-group">
+
+        <button
+          type="button"
+          class="group-header"
+          [class.group-header--collapsed]="isCollapsed(group.typeUuid)"
+          (click)="toggleGroup(group.typeUuid)"
+        >
+          <span class="group-title">
+            <span class="group-count">{{ group.raffles.length }}</span>
+            {{ group.typeName }}
+          </span>
+          <ion-icon name="chevron-down" class="group-chevron"></ion-icon>
+        </button>
+
+        @if (!isCollapsed(group.typeUuid)) {
+          <div class="sorteos-grid">
+            @for (raffle of group.raffles; track raffle.uuid) {
+              <article class="sorteo-card">
+
+                <div class="sorteo-img-wrap">
+                  @if (raffle.imgUrl) {
+                    <img [src]="raffle.imgUrl" [alt]="raffle.name" class="sorteo-img" />
+                  } @else {
+                    <div class="sorteo-img-placeholder">
+                      <ion-icon name="trophy-outline"></ion-icon>
+                    </div>
+                  }
+                </div>
+
+                <div class="sorteo-info">
+                  <h3 class="sorteo-name">{{ raffle.name }}</h3>
+
+                  <div class="sorteo-meta">
+                    <ion-icon name="calendar-outline"></ion-icon>
+                    <span>{{ raffle.date | tucanDate }}</span>
+                  </div>
+
+                  @if (sortedPrizes(raffle).length) {
+                    <div class="sorteo-prizes">
+                      <span class="sorteo-prizes-title">Premios</span>
+                      @for (p of sortedPrizes(raffle); track p.order; let first = $first) {
+                        <div class="prize-row" [class.prize-row--top]="first">
+                          <span class="prize-medal">
+                            <ion-icon [name]="first ? 'trophy' : 'trophy-outline'"></ion-icon>
+                          </span>
+                          <span class="prize-type">{{ winningTypeName(p.type) }}</span>
+                          <span class="prize-amount">₡{{ +p.prize | number }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  <div class="sorteo-cost">
+                    <span class="sorteo-cost-label">
+                      <ion-icon name="pricetag"></ion-icon>
+                      Tan solo por
+                    </span>
+                    <span class="sorteo-cost-price">₡{{ raffle.cost | number }}</span>
+                  </div>
+
+                  <a [href]="whatsappUrl(raffle)" target="_blank" rel="noopener" class="sorteo-buy-btn">
+                    <ion-icon name="logo-whatsapp"></ion-icon>
+                    Comprar Cartones
+                  </a>
+                </div>
+
+              </article>
+            }
+          </div>
+        }
+
+      </section>
+    }
+  }
+</div>

@@ -1,0 +1,187 @@
+<div class="bg-page">
+
+  <!-- ── HEADER ── -->
+  <header class="bg-header">
+    <button type="button" class="bg-back-btn" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+
+    <div class="bg-header-center">
+      <span class="bg-game-title">{{ raffle?.name ?? 'Bingo' }}</span>
+    </div>
+
+    @if (raffle?.imgUrl) {
+      <img class="bg-header-thumb" [src]="raffle!.imgUrl" [alt]="raffle!.name" />
+    } @else {
+      <div class="bg-header-spacer"></div>
+    }
+  </header>
+
+  <!-- ── STREAMING ── -->
+  <section class="bg-stream-section">
+    <div class="bg-stream-frame">
+      <!-- Placeholder: GIF hasta tener streaming real -->
+      <img class="bg-stream-gif" [src]="STREAMING_GIF" alt="Streaming del sorteo" />
+
+      <div class="bg-stream-badge">
+        <span class="bg-live-dot"></span>
+        EN VIVO
+      </div>
+    </div>
+
+    <!-- Bolitas sorteadas -->
+    @if (calledNumbers.length > 0) {
+      <div class="bg-balls-scroll" #ballsScroll>
+        <div class="bg-balls-track">
+          @for (n of calledNumbers; track n; let last = $last) {
+            <div class="bg-ball" [class.bg-ball--latest]="last">
+              {{ n < 10 ? '0' + n : n }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- ── MIS CARTONES ── -->
+  <section class="bg-cards-section">
+
+    <div class="bg-cards-header">
+      <span>Mis cartones — <strong>{{ SAMPLE_CARDS.length }} cartones</strong></span>
+      <div class="bg-layout-toggle">
+        <button type="button" [class.active]="!singleCol" (click)="singleCol = false">
+          <mat-icon>border_all</mat-icon>
+        </button>
+        <button type="button" [class.active]="singleCol" (click)="singleCol = true">
+          <mat-icon>crop_square</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-cards-grid" [class.bg-cards-grid--single]="singleCol">
+      @for (card of SAMPLE_CARDS; track card.id) {
+        <div class="bg-card-wrap">
+
+          <!-- Botón cambiar cartón (flip) -->
+          <button type="button" class="bg-card-flip-btn"
+            (click)="$event.stopPropagation(); toggleFlip(card.id)">
+            <mat-icon>sync</mat-icon>
+          </button>
+
+          <div class="bg-card-flip" [class.bg-card-flip--flipped]="isFlipped(card.id)">
+
+            <!-- CARA FRONTAL: el cartón -->
+            <div class="bg-card-face bg-card-face--front" (click)="zoomedSample = card">
+
+              <!-- Mini cartón — mismo frame dorado que bingo-cards -->
+              <div class="mini-frame">
+                <div class="mini-card"
+                  [style.background-image]="'url(' + card.bgImgUrl + ')'"
+                  [style.background-size]="'cover'"
+                  [style.background-position]="'top center'">
+
+                  <div class="mini-img-area"></div>
+
+                  <div class="mini-grid-section"
+                    [style.border-color]="card.cellColor"
+                    [style.background]="card.cellColor">
+
+                    <div class="mini-header-row" [style.background]="card.cellColor">
+                      @for (l of BINGO_LETTERS; track l) {
+                        <span [style.color]="card.letterColor">{{ l }}</span>
+                      }
+                    </div>
+
+                    <div class="mini-grid">
+                      @for (row of card.numbers; track $index; let ri = $index) {
+                        @for (cell of row; track $index; let ci = $index) {
+                          <span class="mini-cell"
+                            [class.mini-free]="ri === 2 && ci === 2"
+                            [class.mini-called]="isNumberCalled(cell)"
+                            [style.border-color]="card.cellColor"
+                            [style.color]="(ri === 2 && ci === 2) ? card.cellColor : card.numberColor">
+                            @if (ri === 2 && ci === 2) { ★ } @else { {{ cell }} }
+                          </span>
+                        }
+                      }
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <span class="bg-card-label">Cartón #{{ card.id }}</span>
+
+            </div>
+
+            <!-- CARA TRASERA: cambiar cartón -->
+            <div class="bg-card-face bg-card-face--back" (click)="toggleFlip(card.id)">
+              <div class="bg-card-back-inner">
+                <mat-icon class="bg-card-back-icon">sync</mat-icon>
+                <strong>Cambiar cartón</strong>
+                <span>Tocá para voltear</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      }
+    </div>
+
+  </section>
+
+</div>
+
+<!-- ── ZOOM OVERLAY — hardcoded sample ── -->
+@if (zoomedSample) {
+  <div class="bg-zoom-overlay" (click)="zoomedSample = null">
+    <button type="button" class="bg-zoom-close" (click)="zoomedSample = null">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="bg-zoom-card" (click)="$event.stopPropagation()">
+
+      <div class="bg-zoom-badge"
+        [style.background]="zoomedSample.cellColor"
+        [style.color]="zoomedSample.letterColor">
+        Cartón #{{ zoomedSample.id }}
+      </div>
+
+      <!-- Grilla ampliada -->
+      <div class="mini-grid-section zoom-grid"
+        [style.border-color]="zoomedSample.cellColor"
+        [style.background]="zoomedSample.cellColor">
+
+        <div class="mini-header-row zoom-header" [style.background]="zoomedSample.cellColor">
+          @for (l of BINGO_LETTERS; track l) {
+            <span [style.color]="zoomedSample.letterColor">{{ l }}</span>
+          }
+        </div>
+
+        <div class="mini-grid zoom-body">
+          @for (row of zoomedSample.numbers; track $index; let ri = $index) {
+            @for (cell of row; track $index; let ci = $index) {
+              <span class="mini-cell zoom-cell"
+                [class.mini-free]="ri === 2 && ci === 2"
+                [style.border-color]="zoomedSample.cellColor"
+                [style.color]="(ri === 2 && ci === 2) ? zoomedSample.cellColor : zoomedSample.numberColor">
+                @if (ri === 2 && ci === 2) { ★ } @else { {{ cell }} }
+              </span>
+            }
+          }
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ── CONFETTI BINGO ── -->
+@if (bingoWon) {
+  <div class="bg-confetti-overlay" (click)="bingoWon = false">
+    <img src="assets/images/confetti.gif" class="bg-confetti-gif" alt="¡Bingo!" />
+    <div class="bg-confetti-label">¡BINGO!</div>
+  </div>
+}

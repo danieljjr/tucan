@@ -1,0 +1,102 @@
+<app-tucan-table-card
+  title="Banners"
+  description="Gestioná los banners promocionales del sitio."
+  newLabel="Nuevo banner"
+  searchPlaceholder="Buscar por texto, URL o dispositivo..."
+  (newClicked)="createBanner()"
+  (searchChanged)="filterBanners($event)"
+>
+
+  <!-- MOBILE -->
+  <div mobile>
+    @if (loading) {
+      <div class="loading-state"><mat-spinner diameter="40"></mat-spinner></div>
+    }
+    @if (error) {
+      <p class="error-msg">{{ error }}</p>
+    }
+
+    @for (banner of filteredBanners; track banner.uuid) {
+      <article class="bo-mobile-card banner-mobile-card">
+
+        <img class="banner-image" [src]="banner.imgUrl" [alt]="banner.btnText" />
+
+        <div class="banner-content">
+          <div class="bo-mobile-row">
+            <span>Botón</span>
+            <strong>{{ banner.btnText }}</strong>
+          </div>
+          <div class="bo-mobile-row">
+            <span>URL</span>
+            <strong>{{ banner.btnUrl }}</strong>
+          </div>
+          <div class="bo-mobile-row">
+            <span>Dispositivo</span>
+            <strong>{{ resolveDevice(banner) }}</strong>
+          </div>
+          <div class="bo-mobile-row">
+            <span>Expiración</span>
+            <strong>{{ banner.expDate | tucanDate }}</strong>
+          </div>
+        </div>
+
+        <div class="banner-mobile-actions">
+          <app-tucan-action-buttons (edit)="updateBanner(banner)" (delete)="deleteBanner(banner)" />
+        </div>
+
+      </article>
+    }
+  </div>
+
+  <!-- DESKTOP TABLE -->
+  @if (loading) {
+    <div class="loading-state"><mat-spinner diameter="40"></mat-spinner></div>
+  }
+  @if (error) {
+    <p class="error-msg">{{ error }}</p>
+  }
+
+  <table mat-table [dataSource]="filteredBanners" class="banners-table">
+
+    <ng-container matColumnDef="image">
+      <th mat-header-cell *matHeaderCellDef>Imagen</th>
+      <td mat-cell *matCellDef="let banner">
+        <img class="table-banner-image" [src]="banner.imgUrl" [alt]="banner.btnText" />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="btnText">
+      <th mat-header-cell *matHeaderCellDef>Texto botón</th>
+      <td mat-cell *matCellDef="let banner">{{ banner.btnText }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="btnUrl">
+      <th mat-header-cell *matHeaderCellDef>URL botón</th>
+      <td mat-cell *matCellDef="let banner">
+        <a class="banner-link" [href]="banner.btnUrl" target="_blank">{{ banner.btnUrl }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="device">
+      <th mat-header-cell *matHeaderCellDef>Dispositivo</th>
+      <td mat-cell *matCellDef="let banner">{{ resolveDevice(banner) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>Título</th>
+      <td mat-cell *matCellDef="let banner">{{ banner.title }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let banner">
+        <app-tucan-action-buttons (edit)="updateBanner(banner)" (delete)="deleteBanner(banner)" />
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+  </table>
+
+</app-tucan-table-card>

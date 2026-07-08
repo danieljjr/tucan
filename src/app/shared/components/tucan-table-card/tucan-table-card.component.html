@@ -1,0 +1,45 @@
+<section class="tbl-page">
+
+  <header class="tbl-header">
+    <div class="tbl-header-top">
+      <div>
+        <h1>{{ title }}</h1>
+        <p>{{ description }}</p>
+      </div>
+
+      @if (newLabel) {
+        <button class="tbl-new-btn" type="button" (click)="newClicked.emit()">
+          <mat-icon>add</mat-icon>
+          {{ newLabel }}
+        </button>
+      }
+    </div>
+
+    <div class="tbl-search-row">
+      <div class="tbl-search">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          [placeholder]="searchPlaceholder"
+          (input)="onSearch()"
+        />
+        @if (searchTerm) {
+          <button type="button" class="tbl-search-clear" (click)="searchTerm = ''; onSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+      <ng-content select="[filters]"></ng-content>
+    </div>
+  </header>
+
+  <section class="tbl-mobile-list">
+    <ng-content select="[mobile]"></ng-content>
+  </section>
+
+  <section class="tbl-card">
+    <ng-content></ng-content>
+  </section>
+
+</section>

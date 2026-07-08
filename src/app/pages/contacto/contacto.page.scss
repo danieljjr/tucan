@@ -1,0 +1,173 @@
+:host {
+  --gold: #F6C339;
+  --whatsapp: #25D366;
+  display: block;
+}
+
+// ── Content ──────────────────────────────────────────────────────────────────
+
+.contacto-content {
+  max-width: 480px;
+  margin: 0 auto;
+  // El logo del header sobresale hacia abajo, tanto en mobile como en desktop
+  padding: 120px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+
+  @media (min-width: 48em) {
+    padding-top: 90px;
+  }
+}
+
+.contacto-title {
+  text-align: center;
+  margin-bottom: 8px;
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+    span { color: var(--gold); }
+  }
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
+  }
+}
+
+// ── Cajero Card ──────────────────────────────────────────────────────────────
+
+.cajero-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: linear-gradient(160deg, #0f2e15 0%, #061307 100%);
+  border: 1px solid rgba(246, 195, 57, 0.25);
+  border-radius: 16px;
+}
+
+.cajero-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(246, 195, 57, 0.12);
+  border: 2px solid rgba(246, 195, 57, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  ion-icon { font-size: 26px; color: var(--gold); }
+}
+
+.cajero-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cajero-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.cajero-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.cajero-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--whatsapp);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cajero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--whatsapp);
+  box-shadow: 0 0 6px var(--whatsapp);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+// ── Info Card ────────────────────────────────────────────────────────────────
+
+.info-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+
+  ion-icon {
+    font-size: 22px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+// ── WhatsApp Button ──────────────────────────────────────────────────────────
+
+.whatsapp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  background: var(--whatsapp);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  border-radius: 12px;
+  margin-top: 8px;
+  transition: filter 0.2s, transform 0.15s;
+  ion-icon { font-size: 22px; }
+  &:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+  }
+}
+
+.contacto-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.35);
+  margin: -8px 0 0;
+}

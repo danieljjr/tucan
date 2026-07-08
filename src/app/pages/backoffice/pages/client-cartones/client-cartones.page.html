@@ -1,0 +1,143 @@
+<div class="cc-page">
+
+  <!-- ── INFO DEL CLIENTE ── -->
+  @if (client) {
+    <div class="cc-client-card">
+      <div class="cc-client-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="cc-client-info">
+        <span class="cc-client-name">{{ client.name }}</span>
+        <span class="cc-client-email">{{ client.email }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- ── SLIDER DE SORTEOS ── -->
+  <section class="cc-slider-section">
+    @if (loading) {
+      <div class="cc-loading"><mat-spinner diameter="36"></mat-spinner></div>
+    }
+
+    <div class="cc-slider" #sliderRef
+      (mousedown)="onSliderMouseDown($event)"
+      (mousemove)="onSliderMouseMove($event)"
+      (mouseup)="onSliderMouseUp()"
+      (mouseleave)="onSliderMouseLeave()"
+    >
+      @for (slide of raffleSlides; track slide.uuid) {
+        <div class="cc-slide"
+          [class.cc-slide--active]="selectedRaffleUuid === slide.uuid"
+          (click)="onSlideClick(slide.uuid)"
+        >
+          @if (slide.imgUrl) {
+            <img [src]="slide.imgUrl" [alt]="slide.name" class="cc-slide-img" />
+          } @else {
+            <div class="cc-slide-empty">
+              <mat-icon>casino</mat-icon>
+            </div>
+          }
+          <span class="cc-slide-name">{{ slide.name }}</span>
+          <span class="cc-slide-badge">{{ slide.count }}</span>
+        </div>
+      }
+
+      @if (!loading && raffleSlides.length === 0) {
+        <p class="cc-empty-msg">Este cliente no tiene cartones asignados.</p>
+      }
+    </div>
+  </section>
+
+  <!-- ── CARTONES DEL SORTEO SELECCIONADO ── -->
+  @if (selectedRaffleUuid && selectedCards.length > 0) {
+    <section class="cc-cards-section">
+      <div class="cc-cards-grid">
+        @for (card of selectedCards; track card.uuid) {
+          <div class="cc-card" (click)="zoomedCard = card">
+
+            <!-- Badge número de cartón -->
+            @if (card.bingoNumber != null) {
+              <div class="cc-card-badge">Cartón #{{ card.bingoNumber }}</div>
+            }
+
+            <!-- Grilla BINGO con números reales -->
+            <div class="cc-bingo-wrap">
+              <div class="cc-bingo-header">
+                @for (l of BINGO_LETTERS; track l) {
+                  <span>{{ l }}</span>
+                }
+              </div>
+              @for (row of parseRows(card.numbers); track $index) {
+                <div class="cc-bingo-row">
+                  @for (cell of row; track $index) {
+                    <span class="cc-bingo-cell" [class.cc-bingo-free]="cell === 'FREE'">
+                      {{ cell === 'FREE' ? '★' : cell }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (error) {
+    <p class="cc-error">
+      <mat-icon>error_outline</mat-icon>
+      {{ error }}
+    </p>
+  }
+
+  <!-- ── BOTÓN REGRESAR ── -->
+  <div class="cc-footer">
+    <button class="cc-back-btn" type="button" (click)="back()">
+      <mat-icon>arrow_back</mat-icon>
+      Regresar
+    </button>
+  </div>
+
+</div>
+
+<!-- ── ZOOM OVERLAY ── -->
+@if (zoomedCard) {
+  <div class="cc-zoom-overlay" (click)="zoomedCard = null">
+
+    <button type="button" class="cc-zoom-close" (click)="zoomedCard = null">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="cc-zoom-card" (click)="$event.stopPropagation()">
+
+      <div class="cc-zoom-header">
+        @if (zoomedCard.bingoNumber != null) {
+          <span class="cc-zoom-badge">Cartón #{{ zoomedCard.bingoNumber }}</span>
+        }
+        @if (zoomedCard.raffleName) {
+          <span class="cc-zoom-raffle">{{ zoomedCard.raffleName }}</span>
+        }
+      </div>
+
+      <div class="cc-bingo-wrap cc-bingo-wrap--zoom">
+        <div class="cc-bingo-header">
+          @for (l of BINGO_LETTERS; track l) {
+            <span>{{ l }}</span>
+          }
+        </div>
+        @for (row of parseRows(zoomedCard.numbers); track $index) {
+          <div class="cc-bingo-row">
+            @for (cell of row; track $index) {
+              <span class="cc-bingo-cell" [class.cc-bingo-free]="cell === 'FREE'">
+                {{ cell === 'FREE' ? '★' : cell }}
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+  </div>
+}

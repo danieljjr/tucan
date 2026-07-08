@@ -1,0 +1,20 @@
+<div class="confirm-dialog">
+
+  <div class="confirm-header">
+    <span>{{ data.title || 'Confirmación' }}</span>
+  </div>
+
+  <div class="confirm-body">
+    @if (data.body) {
+      <p [innerHTML]="data.body"></p>
+    } @else {
+      <p>Esta acción borrará de forma definitiva <strong>{{ data.message }}</strong>.</p>
+    }
+  </div>
+
+  <div class="confirm-footer">
+    <button class="btn-cancel" (click)="cancel()">Cancelar</button>
+    <button class="btn-ok" (click)="confirm()">{{ data.confirmLabel || 'Ok' }}</button>
+  </div>
+
+</div>

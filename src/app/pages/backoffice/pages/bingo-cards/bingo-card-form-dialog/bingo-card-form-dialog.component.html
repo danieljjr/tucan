@@ -1,0 +1,251 @@
+<form [formGroup]="styleForm" (ngSubmit)="save()">
+  <app-tucan-modal
+    [title]="isEditMode ? 'Actualizar cartón' : 'Nuevo cartón'"
+    [submitLabel]="isEditMode ? 'Actualizar' : 'Crear cartón'"
+    maxWidth="660px"
+    (closed)="close()"
+  >
+
+    <!-- ══ CARD PREVIEW (top, centrado) ══ -->
+    <div class="card-preview-row">
+      <div class="bc-card-frame">
+      <div class="bc-card"
+        [class.bc-has-bg]="!!bgPreviewUrl"
+        [class.bc-dragging]="isDragging"
+        [ngStyle]="cardBgStyle"
+        [matTooltip]="bgPreviewUrl ? 'Arrastrá para reposicionar el fondo' : 'Ver cartón'"
+        [style.cursor]="bgPreviewUrl ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in'"
+        (mousedown)="startDrag($event)"
+        (click)="onCardClick()">
+
+        <!-- Badge N° cartón -->
+        <div class="bc-badge" [ngStyle]="badgeStyle">CARTÓN</div>
+
+        <div class="bc-inner">
+          <div class="bc-grid-section" [ngStyle]="gridSectionStyle">
+
+            <div class="bc-title" [ngStyle]="titleStyle">
+              @for (col of colDefs; track col.letter) {
+                <span class="bc-letter" [ngStyle]="letterStyle">{{ col.letter }}</span>
+              }
+            </div>
+
+            <div class="bc-grid">
+              @for (row of rowIndices; track row) {
+                @for (col of colIndices; track col) {
+                  @if (isFree(row, col)) {
+                    <div class="bc-cell bc-free" [ngStyle]="cellStyle">
+                      @if (freeLogoUrl) {
+                        <img class="bc-free-logo" [src]="freeLogoUrl" alt="FREE"
+                          matTooltip="Ver logo" (click)="showLogoZoom = true; $event.stopPropagation()" style="cursor:zoom-in" />
+                      } @else {
+                        <span class="bc-free-label" [ngStyle]="numStyle">FREE</span>
+                      }
+                    </div>
+                  } @else {
+                    <div class="bc-cell" [ngStyle]="cellStyle">
+                      <span [ngStyle]="numStyle">{{ (row * 5 + col + 1) }}</span>
+                    </div>
+                  }
+                }
+              }
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      </div><!-- /.bc-card-frame -->
+    </div>
+
+    <!-- ══ Estado ══ -->
+    <mat-form-field appearance="outline">
+      <mat-label>Estado</mat-label>
+      <mat-icon matPrefix>toggle_on</mat-icon>
+      <mat-select formControlName="statusUuid">
+        @if (loadingStatuses) {
+          <mat-option disabled>Cargando...</mat-option>
+        } @else {
+          @for (s of statuses; track s.uuid) {
+            <mat-option [value]="s.uuid">{{ s.status }}</mat-option>
+          }
+        }
+      </mat-select>
+      @if (styleForm.get('statusUuid')?.hasError('required') && styleForm.get('statusUuid')?.touched) {
+        <mat-error>El estado es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- ══ CONTROLS GRID (bottom) ══ -->
+    <div class="ctrl-grid">
+
+      <!-- Fondo -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>wallpaper</mat-icon> Fondo</span>
+        @if (bgPreviewUrl) {
+          <div class="bg-preview-wrap">
+            <img class="bg-preview" [src]="bgPreviewUrl" alt="fondo"
+              matTooltip="Ver imagen" (click)="showBgZoom = true" style="cursor:zoom-in" />
+            <button type="button" class="bg-clear-btn" (click)="clearBg()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+        <label class="upload-btn">
+          <mat-icon>add_photo_alternate</mat-icon>
+          <span>{{ bgPreviewUrl ? 'Cambiar' : 'Subir imagen' }}</span>
+          <input type="file" accept="image/*" (change)="onBgSelected($event)" />
+        </label>
+      </div>
+
+      <!-- Logo FREE -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>auto_awesome</mat-icon> Logo FREE</span>
+        @if (freeLogoUrl) {
+          <div class="bg-preview-wrap">
+            <img class="bg-preview" [src]="freeLogoUrl" alt="logo FREE"
+              matTooltip="Ver logo" (click)="showLogoZoom = true" style="cursor:zoom-in" />
+            <button type="button" class="bg-clear-btn" (click)="clearFreeLogo()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+        <label class="upload-btn">
+          <mat-icon>image</mat-icon>
+          <span>{{ freeLogoUrl ? 'Cambiar' : 'Subir logo' }}</span>
+          <input type="file" accept="image/*" (change)="onFreeLogoSelected($event)" />
+        </label>
+      </div>
+
+      <!-- Color letras BINGO -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>title</mat-icon> Letras BINGO</span>
+        <div class="color-opts">
+          @for (opt of colorOptions; track opt.hex) {
+            <button type="button" class="color-opt" [class.selected]="lc === opt.hex"
+              [style.background]="opt.hex" [matTooltip]="opt.label"
+              (click)="styleForm.get('letterColor')!.setValue(opt.hex)">
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Color números -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>tag</mat-icon> Números</span>
+        <div class="color-opts">
+          @for (opt of colorOptions; track opt.hex) {
+            <button type="button" class="color-opt" [class.selected]="nc === opt.hex"
+              [style.background]="opt.hex" [matTooltip]="opt.label"
+              (click)="styleForm.get('numberColor')!.setValue(opt.hex)">
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Color celdas y borde -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>border_all</mat-icon> Celdas y borde</span>
+        <div class="color-picker-wrap">
+          <input type="color" formControlName="cellColor" class="color-picker" />
+          <span class="color-hex">{{ cc }}</span>
+        </div>
+      </div>
+
+      <!-- Color fondo badge -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>label</mat-icon> Fondo badge</span>
+        <div class="color-opts">
+          @for (opt of colorOptions; track opt.hex) {
+            <button type="button" class="color-opt" [class.selected]="bbc === opt.hex"
+              [style.background]="opt.hex" [matTooltip]="opt.label"
+              (click)="styleForm.get('badgeBgColor')!.setValue(opt.hex)">
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Color texto badge -->
+      <div class="ctrl-group">
+        <span class="ctrl-label"><mat-icon>format_color_text</mat-icon> Texto badge</span>
+        <div class="color-opts">
+          @for (opt of colorOptions; track opt.hex) {
+            <button type="button" class="color-opt" [class.selected]="btc === opt.hex"
+              [style.background]="opt.hex" [matTooltip]="opt.label"
+              (click)="styleForm.get('badgeTextColor')!.setValue(opt.hex)">
+            </button>
+          }
+        </div>
+      </div>
+
+    </div>
+
+  </app-tucan-modal>
+</form>
+
+<!-- ── Zoom cartón ── -->
+@if (showCardZoom) {
+  <div class="img-zoom-overlay" (click)="showCardZoom = false">
+    <button type="button" class="img-zoom-close" (click)="showCardZoom = false">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="bc-card-frame bc-card-frame-zoom" (click)="$event.stopPropagation()">
+    <div class="bc-card bc-card-zoom" [class.bc-has-bg]="!!bgPreviewUrl" [ngStyle]="cardBgStyle">
+
+      <div class="bc-badge" [ngStyle]="badgeStyle">CARTÓN</div>
+
+      <div class="bc-inner">
+        <div class="bc-grid-section" [ngStyle]="gridSectionStyle">
+          <div class="bc-title" [ngStyle]="titleStyle">
+            @for (col of colDefs; track col.letter) {
+              <span class="bc-letter" [ngStyle]="letterStyle">{{ col.letter }}</span>
+            }
+          </div>
+          <div class="bc-grid">
+            @for (row of rowIndices; track row) {
+              @for (col of colIndices; track col) {
+                @if (isFree(row, col)) {
+                  <div class="bc-cell bc-free" [ngStyle]="cellStyle">
+                    @if (freeLogoUrl) {
+                      <img class="bc-free-logo" [src]="freeLogoUrl" alt="FREE" />
+                    } @else {
+                      <span class="bc-free-label" [ngStyle]="numStyle">FREE</span>
+                    }
+                  </div>
+                } @else {
+                  <div class="bc-cell" [ngStyle]="cellStyle">
+                    <span [ngStyle]="numStyle">{{ (row * 5 + col + 1) }}</span>
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div><!-- /.bc-card-frame-zoom -->
+  </div>
+}
+
+<!-- ── Zoom fondo ── -->
+@if (showBgZoom) {
+  <div class="img-zoom-overlay" (click)="showBgZoom = false">
+    <button type="button" class="img-zoom-close" (click)="showBgZoom = false">
+      <mat-icon>close</mat-icon>
+    </button>
+    <img [src]="bgPreviewUrl" class="img-zoom-img" alt="fondo cartón"
+      (click)="$event.stopPropagation()" />
+  </div>
+}
+
+<!-- ── Zoom logo FREE ── -->
+@if (showLogoZoom) {
+  <div class="img-zoom-overlay" (click)="showLogoZoom = false">
+    <button type="button" class="img-zoom-close" (click)="showLogoZoom = false">
+      <mat-icon>close</mat-icon>
+    </button>
+    <img [src]="freeLogoUrl" class="img-zoom-img" alt="logo FREE"
+      (click)="$event.stopPropagation()" />
+  </div>
+}

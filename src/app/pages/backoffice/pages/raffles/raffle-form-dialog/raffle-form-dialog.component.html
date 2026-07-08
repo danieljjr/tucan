@@ -1,0 +1,317 @@
+<form [formGroup]="raffleForm" (ngSubmit)="save()">
+  <app-tucan-modal
+    [title]="isEditMode ? 'Actualizar sorteo' : 'Crear sorteo'"
+    [submitLabel]="isEditMode ? 'Actualizar sorteo' : 'Crear sorteo'"
+    maxWidth="560px"
+    (closed)="close()"
+  >
+
+    <!-- ── Imagen (arriba) ── -->
+    @if (!imgPreviewUrl) {
+      <div class="image-upload-area">
+        <label class="upload-label" for="raffle-file-input">
+          <mat-icon>add_photo_alternate</mat-icon>
+          <span>Seleccioná una imagen</span>
+          <small>JPG, PNG — recomendado 800×600</small>
+        </label>
+        <input id="raffle-file-input" type="file" accept="image/*"
+          class="file-input" (change)="onImgSelected($event)" />
+      </div>
+    } @else {
+      <div class="img-upload-field">
+        <label class="img-upload-label">
+          <mat-icon>image</mat-icon>
+          <span>Cambiar imagen</span>
+          <input type="file" accept="image/*" (change)="onImgSelected($event)" hidden />
+        </label>
+        <div class="img-preview-wrap">
+          <img [src]="imgPreviewUrl" class="img-preview" alt="preview"
+            matTooltip="Ver imagen" (click)="showImgZoom = true" />
+          <button type="button" class="img-remove-btn" (click)="removeImg()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <mat-icon matPrefix>confirmation_number</mat-icon>
+      <input matInput formControlName="name" />
+      @if (raffleForm.get('name')?.hasError('required') && raffleForm.get('name')?.touched) {
+        <mat-error>El nombre es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Costo</mat-label>
+        <mat-icon matPrefix>paid</mat-icon>
+        <input matInput inputmode="numeric" formControlName="cost"
+          (input)="onlyNumbers($event, 'cost')" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad</mat-label>
+        <mat-icon matPrefix>numbers</mat-icon>
+        <input matInput inputmode="numeric" formControlName="qty"
+          (input)="onlyNumbers($event, 'qty')" />
+      </mat-form-field>
+    </div>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput [matDatepicker]="datePicker" formControlName="date" />
+        <mat-datepicker-toggle matIconPrefix [for]="datePicker" />
+        <mat-datepicker #datePicker />
+        @if (raffleForm.get('date')?.hasError('required') && raffleForm.get('date')?.touched) {
+          <mat-error>La fecha es requerida</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Hora</mat-label>
+        <mat-icon matPrefix>schedule</mat-icon>
+        <input matInput type="time" formControlName="time" />
+        @if (raffleForm.get('time')?.hasError('required') && raffleForm.get('time')?.touched) {
+          <mat-error>La hora es requerida</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-icon matPrefix>toggle_on</mat-icon>
+        <mat-select formControlName="statusUuid">
+          @if (loading) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (status of statuses; track status.uuid) {
+              <mat-option [value]="status.uuid">{{ status.status }}</mat-option>
+            }
+          }
+        </mat-select>
+        @if (raffleForm.get('statusUuid')?.hasError('required') && raffleForm.get('statusUuid')?.touched) {
+          <mat-error>El estado es requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de sorteo</mat-label>
+        <mat-icon matPrefix>category</mat-icon>
+        <mat-select formControlName="typeUuid">
+          @if (loading) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (rt of raffleTypes; track rt.uuid) {
+              <mat-option [value]="rt.uuid">{{ rt.type }}</mat-option>
+            }
+          }
+        </mat-select>
+        @if (raffleForm.get('typeUuid')?.hasError('required') && raffleForm.get('typeUuid')?.touched) {
+          <mat-error>El tipo es requerido</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Tiempo mín. (min)</mat-label>
+        <mat-icon matPrefix>timer</mat-icon>
+        <input matInput inputmode="numeric" formControlName="minTime"
+          (input)="onlyNumbers($event, 'minTime')" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Monto de cambio</mat-label>
+        <mat-icon matPrefix>swap_horiz</mat-icon>
+        <input matInput inputmode="numeric" formControlName="changeAmount"
+          (input)="onlyNumbers($event, 'changeAmount')" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Cartón de bingo</mat-label>
+      <mat-icon matPrefix>grid_on</mat-icon>
+      <mat-select formControlName="bingoDrawUuid">
+        @if (loading) {
+          <mat-option disabled>Cargando...</mat-option>
+        } @else if (!bingoDraws.length) {
+          <mat-option disabled>No hay cartones disponibles</mat-option>
+        } @else {
+          @for (draw of bingoDraws; track draw.uuid; let i = $index) {
+            <mat-option [value]="draw.uuid">
+              Cartón {{ i + 1 }}
+              @if (draw.status) { — {{ draw.status }} }
+            </mat-option>
+          }
+        }
+      </mat-select>
+      @if (raffleForm.get('bingoDrawUuid')?.hasError('required') && raffleForm.get('bingoDrawUuid')?.touched) {
+        <mat-error>El cartón es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Comisión</mat-label>
+      <mat-icon matPrefix>percent</mat-icon>
+      <input matInput inputmode="numeric" formControlName="comission"
+        (input)="onlyNumbers($event, 'comission')" />
+      <span matSuffix style="padding-right:10px;color:#f6c339;font-weight:700">%</span>
+    </mat-form-field>
+
+    <div class="recurrence-row">
+      <span class="recurrence-label">
+        <mat-icon>repeat</mat-icon>
+        Recurrencia
+      </span>
+      <mat-slide-toggle formControlName="recurrence" color="primary"></mat-slide-toggle>
+    </div>
+
+    <!-- ── Premios dinámicos ── -->
+    <div class="prizes-section">
+      <p class="prizes-label">
+        <mat-icon>emoji_events</mat-icon>
+        Premios
+      </p>
+
+      @if (prizes.length) {
+        <div class="prizes-list" cdkDropList (cdkDropListDropped)="dropPrize($event)">
+          @for (prize of prizes; track $index) {
+            <div cdkDrag class="prize-drag-item">
+              @if (editingIndex === $index) {
+                <div class="prize-edit-row">
+                  <mat-select [(ngModel)]="editTypeUuid" [ngModelOptions]="{standalone: true}" class="prize-select">
+                    @for (wt of availableTypes(); track wt.uuid) {
+                      <mat-option [value]="wt.uuid">{{ wt.winningtype }}</mat-option>
+                    }
+                    <mat-option [value]="prizes[$index].winningTypeUuid">
+                      {{ getTypeName(prizes[$index].winningTypeUuid) }}
+                    </mat-option>
+                  </mat-select>
+                  <input class="prize-input" [(ngModel)]="editPrizeVal"
+                    [ngModelOptions]="{standalone: true}" placeholder="Premio" />
+                  <button type="button" class="prize-action-btn save" matTooltip="Guardar" (click)="saveEdit()">
+                    <mat-icon>check</mat-icon>
+                  </button>
+                  <button type="button" class="prize-action-btn cancel" matTooltip="Cancelar" (click)="cancelEdit()">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              } @else {
+                <div class="prize-row">
+                  <span class="prize-num">{{ $index + 1 }}</span>
+                  <mat-icon class="prize-drag-handle" cdkDragHandle>drag_indicator</mat-icon>
+                  <span class="prize-type">{{ getTypeName(prize.winningTypeUuid) }}</span>
+                  <span class="prize-value">{{ prize.prize }}</span>
+                  <div class="prize-row-actions">
+                    <button type="button" class="prize-action-btn edit" matTooltip="Editar" (click)="startEdit($index)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button type="button" class="prize-action-btn remove" matTooltip="Eliminar" (click)="removePrize($index)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (availableTypes().length) {
+        <div class="prize-add-row">
+          <mat-select [(ngModel)]="newTypeUuid" [ngModelOptions]="{standalone: true}"
+            class="prize-select" placeholder="Tipo de premio">
+            @for (wt of availableTypes(); track wt.uuid) {
+              <mat-option [value]="wt.uuid">{{ wt.winningtype }}</mat-option>
+            }
+          </mat-select>
+          <input class="prize-input" [(ngModel)]="newPrizeVal" [ngModelOptions]="{standalone: true}"
+            placeholder="Premio" />
+          <button type="button" class="prize-action-btn add" matTooltip="Agregar premio"
+            [disabled]="!newTypeUuid || !newPrizeVal" (click)="addPrize()">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (prizesError) {
+        <p class="prizes-error">{{ prizesError }}</p>
+      }
+    </div>
+
+    <!-- ── Boosting ── -->
+    <div class="prizes-section">
+      <p class="prizes-label">
+        <mat-icon>rocket_launch</mat-icon>
+        Boosting
+      </p>
+
+      @if (boostings.length) {
+        <div class="prizes-list">
+          @for (b of boostings; track $index) {
+            @if (editingBoostIndex === $index) {
+              <div class="prize-edit-row">
+                <input class="prize-input boost-input" type="number" min="1"
+                  [(ngModel)]="editBoostQty" [ngModelOptions]="{standalone: true}"
+                  placeholder="Cant." />
+                <input class="prize-input boost-input" type="number" min="1"
+                  [(ngModel)]="editBoostPct" [ngModelOptions]="{standalone: true}"
+                  placeholder="%" />
+                <span class="boost-sep">%</span>
+                <button type="button" class="prize-action-btn save" matTooltip="Guardar" (click)="saveEditBoosting()">
+                  <mat-icon>check</mat-icon>
+                </button>
+                <button type="button" class="prize-action-btn cancel" matTooltip="Cancelar" (click)="cancelEditBoosting()">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            } @else {
+              <div class="prize-row">
+                <span class="prize-type">{{ b.qty }} cartones</span>
+                <span class="prize-value">{{ b.percentage }}%</span>
+                <div class="prize-row-actions">
+                  <button type="button" class="prize-action-btn edit" matTooltip="Editar" (click)="startEditBoosting($index)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button type="button" class="prize-action-btn remove" matTooltip="Eliminar" (click)="removeBoosting($index)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      }
+
+      <div class="prize-add-row">
+        <input class="prize-input boost-input" type="number" min="1"
+          [(ngModel)]="newBoostQty" [ngModelOptions]="{standalone: true}"
+          placeholder="Cant." />
+        <input class="prize-input boost-input" type="number" min="1"
+          [(ngModel)]="newBoostPct" [ngModelOptions]="{standalone: true}"
+          placeholder="%" />
+        <span class="boost-sep">%</span>
+        <button type="button" class="prize-action-btn add" matTooltip="Agregar boosting"
+          [disabled]="!newBoostPct || !newBoostQty" (click)="addBoosting()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+    </div>
+
+  </app-tucan-modal>
+</form>
+
+<!-- ── Zoom de imagen ── -->
+@if (showImgZoom) {
+  <div class="img-zoom-overlay" (click)="showImgZoom = false">
+    <button type="button" class="img-zoom-close" (click)="showImgZoom = false">
+      <mat-icon>close</mat-icon>
+    </button>
+    <img [src]="imgPreviewUrl" class="img-zoom-img" alt="imagen sorteo"
+      (click)="$event.stopPropagation()" />
+  </div>
+}

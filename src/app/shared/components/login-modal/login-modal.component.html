@@ -1,0 +1,40 @@
+<form [formGroup]="loginForm" (ngSubmit)="login()">
+  <app-tucan-modal
+    title="Iniciar sesión"
+    submitLabel="Iniciar sesión"
+    maxWidth="360px"
+    [shake]="isShaking"
+    [showBrand]="true"
+    (closed)="close()"
+  >
+
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario</mat-label>
+      <mat-icon matPrefix>person</mat-icon>
+      <input matInput formControlName="username" />
+      @if (hasError('username', 'required')) {
+        <mat-error>El correo es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <mat-icon matPrefix>lock</mat-icon>
+      <input matInput type="password" formControlName="password" />
+      @if (hasError('password', 'required')) {
+        <mat-error>La contraseña es requerida</mat-error>
+      }
+      @if (hasError('password', 'minlength')) {
+        <mat-error>Mínimo 6 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <a modal-pre-submit class="forgot-link" (click)="goToForgotPassword()">¿Olvidaste tu contraseña?</a>
+
+    <div modal-footer class="create-account">
+      ¿No tenés cuenta?
+      <a (click)="goToRegister()">Crear una</a>
+    </div>
+
+  </app-tucan-modal>
+</form>

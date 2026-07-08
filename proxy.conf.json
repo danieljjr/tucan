@@ -1,0 +1,11 @@
+{
+  "/api": {
+    "target": "https://bingo-backend-prod-d92624b805f6.herokuapp.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": "/bingo"
+    },
+    "cookieDomainRewrite": "localhost"
+  }
+}

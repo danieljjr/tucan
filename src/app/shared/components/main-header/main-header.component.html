@@ -1,0 +1,135 @@
+<!-- HEADER -->
+<header class="header">
+
+  <!-- TOP BAR: logo + hamburger (mobile) / logo + nav + actions (tablet+) -->
+  <div class="header-top">
+    <img class="logo" [class.logo--hidden]="menuOpen" src="assets/images/logo-tucan.png" alt="Tucán de Oro" width="110" />
+
+    <!-- Nav inline — oculto en mobile, visible en tablet+ -->
+    <nav class="nav-menu">
+      @for (item of navItems; track item.label) {
+        <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <!-- Actions inline — oculto en mobile, visible en tablet+ -->
+    <div class="header-actions">
+      @if (authUser) {
+        <div class="header-user">
+          <div class="header-avatar">
+            @if (authUser.imgUrl) {
+              <img [src]="authUser.imgUrl" [alt]="authUser.name" />
+            } @else {
+              <span class="header-avatar-initial">{{ userInitial }}</span>
+            }
+          </div>
+          <span class="header-user-name">{{ authUser.name }}</span>
+          <button class="header-settings-btn" type="button" (click)="toggleProfile($event)">
+            <ion-icon name="settings"></ion-icon>
+          </button>
+        </div>
+
+        @if (profileOpen) {
+          <div class="home-profile-popover" (click)="$event.stopPropagation()">
+            <div class="home-profile-avatar-wrap">
+              @if (authUser.imgUrl) {
+                <img [src]="authUser.imgUrl" [alt]="authUser.name" class="home-profile-avatar-img" />
+              } @else {
+                <span class="home-profile-avatar-initial">{{ userInitial }}</span>
+              }
+              <div class="home-profile-avatar-glow"></div>
+            </div>
+
+            <h3 class="home-profile-name">{{ authUser.name }}</h3>
+
+            <ul class="home-profile-details">
+              <li>
+                <ion-icon name="mail-outline"></ion-icon>
+                <span>{{ authUser.email }}</span>
+              </li>
+              <li>
+                <ion-icon name="call-outline"></ion-icon>
+                <span>{{ authUser.telephone }}</span>
+              </li>
+            </ul>
+
+            <div class="home-profile-actions">
+              <button type="button" class="home-profile-btn home-profile-btn--logout" (click)="logout()">
+                <ion-icon name="log-out-outline"></ion-icon>
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        }
+      } @else {
+        <app-tucan-button label="Iniciar sesión" variant="outline" (click)="openLoginModal()" />
+        <app-tucan-button label="Regístrate" variant="yellow" (click)="openRegisterModal()" />
+      }
+    </div>
+
+    <!-- Hamburger — solo en mobile -->
+    <button class="hamburger" type="button" (click)="toggleMenu()" [class.open]="menuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <!-- MOBILE NAV DRAWER — se despliega al abrir hamburger -->
+  @if (menuOpen) {
+    <nav class="mobile-nav">
+      @for (item of navItems; track item.label) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
+          {{ item.label }}
+        </a>
+      }
+      @if (!authUser) {
+        <div class="mobile-nav-auth">
+          <app-tucan-button label="Iniciar sesión" variant="outline" (click)="openLoginModal(); closeMenu()" />
+          <app-tucan-button label="Regístrate" variant="yellow" (click)="openRegisterModal(); closeMenu()" />
+        </div>
+      }
+      @if (authUser) {
+        <div class="mobile-nav-user">
+          <div class="header-avatar">
+            @if (authUser.imgUrl) {
+              <img [src]="authUser.imgUrl" [alt]="authUser.name" />
+            } @else {
+              <span class="header-avatar-initial">{{ userInitial }}</span>
+            }
+          </div>
+          <span class="header-user-name">{{ authUser.name }}</span>
+          <button class="header-settings-btn" type="button" (click)="toggleProfile($event)">
+            <ion-icon name="settings"></ion-icon>
+          </button>
+        </div>
+        @if (profileOpen) {
+          <div class="mobile-nav-profile" (click)="$event.stopPropagation()">
+            <ul class="home-profile-details">
+              <li>
+                <ion-icon name="mail-outline"></ion-icon>
+                <span>{{ authUser.email }}</span>
+              </li>
+              <li>
+                <ion-icon name="call-outline"></ion-icon>
+                <span>{{ authUser.telephone }}</span>
+              </li>
+            </ul>
+            <button type="button" class="home-profile-btn home-profile-btn--logout" (click)="logout(); closeMenu()">
+              <ion-icon name="log-out-outline"></ion-icon>
+              Cerrar sesión
+            </button>
+          </div>
+        }
+      }
+    </nav>
+  }
+
+</header>

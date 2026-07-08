@@ -1,0 +1,119 @@
+.picker-dialog {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  width: 480px;
+  max-width: 96vw;
+}
+
+.picker-header {
+  background: linear-gradient(135deg, var(--gold) 0%, #c8951a 100%);
+  padding: 16px 24px;
+  text-align: center;
+
+  span {
+    font-family: var(--font-bebas);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--dark);
+  }
+}
+
+.picker-body {
+  background: #fff;
+  padding: 20px 20px 8px;
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+
+.num-btn {
+  aspect-ratio: 1;
+  border: 1.5px solid rgba(6, 61, 22, 0.18);
+  border-radius: 8px;
+  background: #f4f7f5;
+  font-family: var(--font-montserrat);
+  font-size: 12px;
+  font-weight: 700;
+  color: #172018;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.1s;
+
+  &:hover:not(:disabled) {
+    background: rgba(246, 195, 57, 0.2);
+    border-color: #f6c339;
+    transform: scale(1.08);
+  }
+
+  &--drawn {
+    background: #1a1a1a;
+    border-color: #333;
+    color: rgba(255, 255, 255, 0.35);
+    cursor: not-allowed;
+    font-weight: 900;
+  }
+
+  &--selected {
+    background: linear-gradient(135deg, #1c8c31, #063d16);
+    border-color: #f6c339;
+    color: #f6c339;
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(28, 140, 49, 0.4);
+  }
+}
+
+.picker-selected {
+  margin-top: 14px;
+  text-align: center;
+  font-family: var(--font-montserrat);
+  font-size: 13px;
+  font-weight: 500;
+  color: #66736a;
+
+  strong {
+    color: #1c8c31;
+    font-size: 18px;
+    font-weight: 900;
+  }
+}
+
+.picker-footer {
+  background: #fff;
+  padding: 14px 20px 20px;
+  display: flex;
+  gap: 12px;
+}
+
+.btn-cancel,
+.btn-ok {
+  flex: 1;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  font-family: var(--font-montserrat);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.4px;
+  transition: opacity 0.15s, transform 0.15s;
+
+  &:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+}
+
+.btn-cancel {
+  background: rgba(163, 35, 35, 0.18);
+  color: #e05555;
+  border: 1.5px solid rgba(163, 35, 35, 0.35);
+}
+
+.btn-ok {
+  background: rgba(28, 140, 49, 0.85);
+  color: #fff;
+  border: 1.5px solid rgba(28, 140, 49, 0.5);
+}

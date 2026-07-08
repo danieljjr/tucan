@@ -1,0 +1,42 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &.edit {
+    background: rgba(246, 195, 57, 0.15);
+    color: #063d16;
+
+    &:hover {
+      background: rgba(246, 195, 57, 0.32);
+      transform: translateY(-1px);
+    }
+  }
+
+  &.delete {
+    background: rgba(163, 35, 35, 0.09);
+    color: #a32323;
+
+    &:hover {
+      background: rgba(163, 35, 35, 0.2);
+      transform: translateY(-1px);
+    }
+  }
+}

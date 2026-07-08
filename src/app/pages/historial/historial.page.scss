@@ -1,0 +1,81 @@
+:host {
+  --gold: #F6C339;
+  display: block;
+}
+
+// ── Content ──────────────────────────────────────────────────────────────────
+
+.historial-content {
+  max-width: 600px;
+  margin: 0 auto;
+  // El logo del header sobresale hacia abajo, tanto en mobile como en desktop
+  padding: 120px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+
+  @media (min-width: 48em) {
+    padding-top: 90px;
+  }
+}
+
+.historial-title {
+  text-align: center;
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+    span { color: var(--gold); }
+  }
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.9rem;
+  }
+}
+
+// ── Coming soon ──────────────────────────────────────────────────────────────
+
+.historial-coming {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 32px;
+  background: linear-gradient(160deg, #0f2e15 0%, #061307 100%);
+  border: 1px solid rgba(246, 195, 57, 0.2);
+  border-radius: 20px;
+  text-align: center;
+  width: 100%;
+
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    max-width: 300px;
+  }
+}
+
+.historial-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(246, 195, 57, 0.08);
+  border: 2px solid rgba(246, 195, 57, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  ion-icon {
+    font-size: 36px;
+    color: rgba(246, 195, 57, 0.5);
+  }
+}

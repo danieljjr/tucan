@@ -1,0 +1,118 @@
+<form [formGroup]="clientForm" (ngSubmit)="save()">
+  <app-tucan-modal
+    [title]="isEditMode ? 'Actualizar cliente' : 'Nuevo cliente'"
+    [submitLabel]="isEditMode ? 'Actualizar' : 'Crear cliente'"
+    maxWidth="520px"
+    (closed)="close()"
+  >
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <mat-icon matPrefix>person</mat-icon>
+      <input matInput formControlName="name" />
+      @if (hasError('name', 'required')) {
+        <mat-error>El nombre es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario</mat-label>
+      <mat-icon matPrefix>account_circle</mat-icon>
+      <input matInput formControlName="userName" />
+      @if (hasError('userName', 'required')) {
+        <mat-error>El usuario es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo</mat-label>
+      <mat-icon matPrefix>email</mat-icon>
+      <input matInput type="email" formControlName="email" />
+      @if (hasError('email', 'required')) {
+        <mat-error>El correo es requerido</mat-error>
+      }
+      @if (hasError('email', 'email')) {
+        <mat-error>Ingresá un correo válido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono</mat-label>
+      <mat-icon matPrefix>phone</mat-icon>
+      <input
+        matInput
+        maxlength="8"
+        inputmode="numeric"
+        placeholder="88888888"
+        formControlName="telephone"
+        (input)="onlyNumbers($event, 'telephone')"
+      />
+      @if (hasError('telephone', 'required')) {
+        <mat-error>El teléfono es requerido</mat-error>
+      }
+      @if (hasError('telephone', 'pattern')) {
+        <mat-error>Formato requerido: 88888888</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <mat-icon matPrefix>lock</mat-icon>
+      <input matInput type="password" formControlName="password" />
+      @if (hasError('password', 'required')) {
+        <mat-error>La contraseña es requerida</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-icon matPrefix>admin_panel_settings</mat-icon>
+        <mat-select formControlName="roleUuid">
+          @if (loadingCatalogs) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (role of roles; track role.uuid) {
+              <mat-option [value]="role.uuid">{{ role.role }}</mat-option>
+            }
+          }
+        </mat-select>
+        @if (hasError('roleUuid', 'required')) {
+          <mat-error>El rol es requerido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-icon matPrefix>toggle_on</mat-icon>
+        <mat-select formControlName="statusUuid">
+          @if (loadingCatalogs) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (status of statuses; track status.uuid) {
+              <mat-option [value]="status.uuid">{{ status.status }}</mat-option>
+            }
+          }
+        </mat-select>
+        @if (hasError('statusUuid', 'required')) {
+          <mat-error>El estado es requerido</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Monedas</mat-label>
+      <mat-icon matPrefix>paid</mat-icon>
+      <input
+        matInput
+        inputmode="numeric"
+        formControlName="coins"
+        (input)="onlyNumbers($event, 'coins')"
+      />
+      @if (hasError('coins', 'required')) {
+        <mat-error>Las monedas son requeridas</mat-error>
+      }
+    </mat-form-field>
+
+  </app-tucan-modal>
+</form>

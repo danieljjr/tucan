@@ -1,0 +1,9 @@
+[build]
+#base = "bingo-front-end"
+ command = "ng build"
+ publish ="www"
+
+ [[redirects]]
+ from = "/*"
+ to = "/index.html"
+ status = 200

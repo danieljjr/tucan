@@ -1,0 +1,140 @@
+<div class="gc-page">
+
+  @if (loading) {
+    <div class="gc-loading">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  @if (!loading && raffle) {
+
+    <!-- TOP BAR -->
+    <div class="gc-topbar">
+      <button class="gc-back-btn" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Consola
+      </button>
+
+      <div class="gc-title">
+        <h1>{{ raffle.name }}</h1>
+        <span class="gc-badge" [class]="'gc-badge--' + state">
+          @if (isLive)   { <span class="gc-dot"></span> En vivo }
+          @if (isPaused) { Pausado }
+          @if (isClosed) { Cerrado }
+        </span>
+      </div>
+
+      <div class="gc-live-clock" [class.gc-live-clock--paused]="isClosed">
+        <mat-icon>timer</mat-icon>
+        {{ liveTimeLabel }}
+      </div>
+    </div>
+
+    <!-- PREMIO EN JUEGO -->
+    @if (currentPrize) {
+      <div class="gc-prize-banner">
+        <mat-icon>emoji_events</mat-icon>
+        <div class="gc-prize-info">
+          <span class="gc-prize-label">Sorteando</span>
+          <strong class="gc-prize-type">{{ currentPrizeTypeName }}</strong>
+        </div>
+        <span class="gc-prize-amount">₡{{ +currentPrize.prize | number }}</span>
+      </div>
+    }
+
+    <!-- ACTIONS -->
+    @if (!isClosed) {
+      <div class="gc-actions">
+
+        <button class="gc-btn gc-btn--gold" (click)="openNumberPicker()" [disabled]="isPaused || purchaseEnabled">
+          <mat-icon>casino</mat-icon>
+          Ingresar número
+        </button>
+
+        @if (isLive) {
+          <button class="gc-btn gc-btn--yellow" (click)="pause()">
+            <mat-icon>pause</mat-icon>
+            Pausar
+          </button>
+        }
+
+        @if (isPaused) {
+          <button class="gc-btn gc-btn--green" (click)="resume()" [disabled]="purchaseEnabled">
+            <mat-icon>play_arrow</mat-icon>
+            Reanudar
+          </button>
+
+          <button class="gc-btn" [class.gc-btn--purchase-on]="purchaseEnabled" (click)="togglePurchase()">
+            <mat-icon>{{ purchaseEnabled ? 'shopping_cart_checkout' : 'shopping_cart' }}</mat-icon>
+            {{ purchaseEnabled ? 'Compra habilitada' : 'Habilitar compra' }}
+            @if (purchaseEnabled) {
+              <span class="gc-purchase-timer">{{ purchaseTimeLabel }}</span>
+            }
+          </button>
+
+          <button class="gc-btn gc-btn--danger" (click)="closeRaffle()">
+            <mat-icon>stop_circle</mat-icon>
+            Cerrar sorteo
+          </button>
+        }
+
+      </div>
+    }
+
+    <!-- LAST NUMBER HIGHLIGHT -->
+    @if (lastNumber !== null) {
+      <div class="gc-last">
+        <span class="gc-last-label">Último número</span>
+        <div class="gc-ball gc-ball--last">{{ lastNumber }}</div>
+      </div>
+    }
+
+    <!-- DRAWN NUMBERS -->
+    <div class="gc-drawn-section">
+      <div class="gc-drawn-header">
+        <h2>Números ingresados</h2>
+        <span class="gc-drawn-count">{{ drawnNumbers.length }} / 75</span>
+      </div>
+
+      @if (drawnNumbers.length === 0) {
+        <p class="gc-drawn-empty">Aún no se han ingresado números.</p>
+      } @else {
+        <div class="gc-balls">
+          @for (n of drawnNumbers; track n; let i = $index) {
+            <div
+              class="gc-ball gc-ball--removable"
+              [class.gc-ball--latest]="i === drawnNumbers.length - 1"
+              [class.gc-ball--pending]="pendingRemove === n"
+              (click)="removeNumber(n)"
+            >
+              {{ n }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- CLOSED STATE -->
+    @if (isClosed) {
+      <div class="gc-closed-banner">
+        <mat-icon>check_circle</mat-icon>
+        <div>
+          <strong>Sorteo cerrado</strong>
+          <span>Se ingresaron {{ drawnNumbers.length }} números en total.</span>
+        </div>
+        <button class="gc-btn gc-btn--outline" (click)="goBack()">
+          Volver a la consola
+        </button>
+      </div>
+    }
+
+  }
+
+  @if (!loading && !raffle) {
+    <div class="gc-loading">
+      <mat-icon style="font-size:40px;width:40px;height:40px;opacity:.3">error_outline</mat-icon>
+      <p>Sorteo no encontrado.</p>
+    </div>
+  }
+
+</div>

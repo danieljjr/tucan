@@ -1,0 +1,13 @@
+{
+  "name": "tucan",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone",
+  "proxies": [
+    {
+      "path": "/api",
+      "proxyUrl": "https://bingo-backend-prod-d92624b805f6.herokuapp.com/bingo"
+    }
+  ]
+}

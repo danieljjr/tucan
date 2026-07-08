@@ -1,0 +1,115 @@
+<form [formGroup]="bannerForm" (ngSubmit)="save()">
+  <app-tucan-modal
+    [title]="isEditMode ? 'Actualizar banner' : 'Nuevo banner'"
+    [submitLabel]="isEditMode ? 'Actualizar' : 'Crear banner'"
+    maxWidth="520px"
+    (closed)="close()"
+  >
+
+    <!-- IMAGE UPLOAD -->
+    @if (!previewUrl) {
+      <div class="image-upload-area">
+        <label class="upload-label" for="banner-file-input">
+          <mat-icon>add_photo_alternate</mat-icon>
+          <span>Seleccioná una imagen</span>
+          <small>JPG, PNG — recomendado 1280×480</small>
+        </label>
+        <input id="banner-file-input" type="file" accept="image/*"
+          class="file-input" (change)="onFileSelected($event)" />
+      </div>
+    } @else {
+      <div class="img-upload-field">
+        <label class="img-upload-label">
+          <mat-icon>image</mat-icon>
+          <span>Cambiar imagen</span>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+        </label>
+        <div class="img-preview-wrap">
+          <img [src]="previewUrl" class="img-preview" alt="preview"
+            matTooltip="Ver imagen" (click)="showImgZoom = true" />
+          <button type="button" class="img-remove-btn" (click)="removeImage()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (imageRequired) {
+      <p class="field-error">La imagen es requerida</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <mat-icon matPrefix>title</mat-icon>
+      <input matInput formControlName="title" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Subtítulo</mat-label>
+      <mat-icon matPrefix>short_text</mat-icon>
+      <input matInput formControlName="subTitle" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <mat-icon matPrefix>notes</mat-icon>
+      <textarea matInput formControlName="description" rows="3"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Texto del botón</mat-label>
+      <mat-icon matPrefix>smart_button</mat-icon>
+      <input matInput formControlName="btnText" placeholder="Ej: Llévame ahí" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>URL del botón</mat-label>
+      <mat-icon matPrefix>link</mat-icon>
+      <input matInput formControlName="btnUrl" placeholder="https://..." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Dispositivo</mat-label>
+      <mat-icon matPrefix>devices</mat-icon>
+      <mat-select formControlName="deviceUuid">
+        @if (devicesLoading) {
+          <mat-option disabled>Cargando...</mat-option>
+        }
+        @for (device of devices; track device.uuid) {
+          <mat-option [value]="device.uuid">{{ device.device }}</mat-option>
+        }
+      </mat-select>
+      @if (hasError('deviceUuid', 'required')) {
+        <mat-error>El dispositivo es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Intervalo (seg)</mat-label>
+      <mat-icon matPrefix>timer</mat-icon>
+      <input matInput type="number" formControlName="seconds" min="1" placeholder="Ej: 5" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de expiración</mat-label>
+      <input matInput [matDatepicker]="expPicker" formControlName="expDate" />
+      <mat-datepicker-toggle matIconPrefix [for]="expPicker"></mat-datepicker-toggle>
+      <mat-datepicker #expPicker></mat-datepicker>
+      @if (hasError('expDate', 'required')) {
+        <mat-error>La fecha de expiración es requerida</mat-error>
+      }
+    </mat-form-field>
+
+  </app-tucan-modal>
+</form>
+
+<!-- ── Zoom de imagen ── -->
+@if (showImgZoom) {
+  <div class="img-zoom-overlay" (click)="showImgZoom = false">
+    <button type="button" class="img-zoom-close" (click)="showImgZoom = false">
+      <mat-icon>close</mat-icon>
+    </button>
+    <img [src]="previewUrl" class="img-zoom-img" alt="imagen banner"
+      (click)="$event.stopPropagation()" />
+  </div>
+}

@@ -1,0 +1,27 @@
+<div class="ts-wrap" [class.ts-wrap--open]="open">
+
+  <!-- Trigger -->
+  <button type="button" class="ts-trigger" (click)="toggle()" [class.ts-trigger--placeholder]="isDefault">
+    <span class="ts-label">{{ selectedLabel }}</span>
+    <mat-icon class="ts-arrow" [class.ts-arrow--open]="open">expand_more</mat-icon>
+  </button>
+
+  <!-- Panel -->
+  @if (open) {
+    <div class="ts-panel">
+      @for (opt of options; track opt.value) {
+        <button
+          type="button"
+          class="ts-option"
+          [class.ts-option--selected]="opt.value === value"
+          (click)="select(opt)">
+          <span>{{ opt.label }}</span>
+          @if (opt.value === value) {
+            <mat-icon class="ts-check">check</mat-icon>
+          }
+        </button>
+      }
+    </div>
+  }
+
+</div>

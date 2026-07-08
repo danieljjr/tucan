@@ -1,0 +1,78 @@
+<form [formGroup]="registerForm" (ngSubmit)="register()">
+  <app-tucan-modal
+    title="Crear cuenta"
+    [submitLabel]="successMessage ? '' : (isLoading ? 'Registrando...' : 'Crear cuenta')"
+    maxWidth="420px"
+    [shake]="isShaking"
+    [showBrand]="!successMessage"
+    (closed)="close()"
+  >
+
+    @if (successMessage) {
+
+      <div class="success-state">
+        <img src="assets/images/registered.gif" class="success-gif" alt="Registro exitoso" />
+        <p>{{ successMessage }}</p>
+        <button type="button" class="close-success-btn" (click)="close()">Cerrar</button>
+      </div>
+
+    } @else {
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput formControlName="name" />
+        @if (hasError('name', 'required')) {
+          <mat-error>El nombre es requerido</mat-error>
+        }
+        @if (hasError('name', 'minlength')) {
+          <mat-error>Mínimo 2 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Correo</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput type="email" formControlName="email" />
+        @if (hasError('email', 'required')) {
+          <mat-error>El correo es requerido</mat-error>
+        }
+        @if (hasError('email', 'email')) {
+          <mat-error>Ingresá un correo válido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <mat-icon matPrefix>phone</mat-icon>
+        <input
+          matInput
+          formControlName="telephone"
+          placeholder="88888888"
+          maxlength="8"
+          inputmode="numeric"
+          (input)="onlyNumbers($event)"
+        />
+        @if (hasError('telephone', 'required')) {
+          <mat-error>El teléfono es requerido</mat-error>
+        }
+        @if (hasError('telephone', 'pattern')) {
+          <mat-error>Formato requerido: 88888888</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorMessage) {
+        <p class="error-msg">{{ errorMessage }}</p>
+      }
+
+    }
+
+    @if (!successMessage) {
+      <div modal-footer class="login-link">
+        ¿Ya tenés cuenta?
+        <a (click)="goToLogin()">Iniciar sesión</a>
+      </div>
+    }
+
+  </app-tucan-modal>
+</form>

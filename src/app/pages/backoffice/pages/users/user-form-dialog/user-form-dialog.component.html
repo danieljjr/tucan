@@ -1,0 +1,87 @@
+<form [formGroup]="userForm" (ngSubmit)="save()">
+  <app-tucan-modal
+    [title]="isEditMode ? 'Actualizar usuario' : 'Crear usuario'"
+    [submitLabel]="isEditMode ? 'Actualizar' : 'Crear usuario'"
+    maxWidth="520px"
+    (closed)="close()"
+  >
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <mat-icon matPrefix>person</mat-icon>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario</mat-label>
+      <mat-icon matPrefix>account_circle</mat-icon>
+      <input matInput formControlName="userName" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo</mat-label>
+      <mat-icon matPrefix>email</mat-icon>
+      <input matInput type="email" formControlName="email" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono</mat-label>
+      <mat-icon matPrefix>phone</mat-icon>
+      <input
+        matInput
+        maxlength="8"
+        inputmode="numeric"
+        formControlName="telephone"
+        (input)="onlyNumbers($event, 'telephone')"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <mat-icon matPrefix>lock</mat-icon>
+      <input matInput type="password" formControlName="password" />
+    </mat-form-field>
+
+    <div class="fields-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-icon matPrefix>admin_panel_settings</mat-icon>
+        <mat-select formControlName="roleUuid">
+          @if (loadingCatalogs) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (role of roles; track role.uuid) {
+              <mat-option [value]="role.uuid">{{ role.role }}</mat-option>
+            }
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-icon matPrefix>toggle_on</mat-icon>
+        <mat-select formControlName="statusUuid">
+          @if (loadingCatalogs) {
+            <mat-option disabled>Cargando...</mat-option>
+          } @else {
+            @for (status of statuses; track status.uuid) {
+              <mat-option [value]="status.uuid">{{ status.status }}</mat-option>
+            }
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Monedas</mat-label>
+      <mat-icon matPrefix>paid</mat-icon>
+      <input
+        matInput
+        inputmode="numeric"
+        formControlName="coins"
+        (input)="onlyNumbers($event, 'coins')"
+      />
+    </mat-form-field>
+
+  </app-tucan-modal>
+</form>

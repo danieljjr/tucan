@@ -1,0 +1,350 @@
+<!-- LAYOUT -->
+<section class="layout">
+
+      <!-- MAIN TOP: hero + features -->
+      <div class="main-top">
+
+        <!-- HERO SLIDER -->
+        <section class="hero-slider">
+
+          @if (heroSlides.length === 0) {
+            <div class="hero-slide active hero-placeholder">
+              <div class="hero-overlay"></div>
+            </div>
+          }
+
+          @for (banner of heroSlides; track banner.uuid; let i = $index) {
+            <article class="hero-slide" [class.active]="i === activeHeroIndex">
+
+              <img class="hero-img" [src]="banner.imgUrl" [alt]="banner.title ?? ''" />
+
+              <div class="hero-overlay"></div>
+
+              <div class="hero-text">
+
+                @if (banner.title) {
+                  <h1>{{ banner.title }}</h1>
+                }
+
+                @if (banner.subTitle) {
+                  <p>{{ banner.subTitle }}</p>
+                }
+
+                @if (banner.btnText) {
+                  <a [href]="banner.btnUrl" target="_blank" rel="noopener">
+                    <app-tucan-button [label]="banner.btnText" variant="yellow" />
+                  </a>
+                }
+
+              </div>
+
+            </article>
+          }
+
+          <!-- DOTS -->
+          @if (heroSlides.length > 1) {
+            <div class="slider-dots">
+              @for (banner of heroSlides; track banner.uuid; let i = $index) {
+                <button type="button" [class.active]="i === activeHeroIndex" (click)="goToHero(i)">
+                </button>
+              }
+            </div>
+          }
+
+        </section>
+
+        <!-- FEATURES -->
+        <section class="features">
+          @for (feature of features; track feature.title) {
+          <article class="feature-item">
+            <img class="feature-icon" [src]="feature.icon" [alt]="feature.title" />
+
+            <div>
+              <strong>{{ feature.title }}</strong>
+              <span>{{ feature.subtitle }}</span>
+            </div>
+          </article>
+          }
+        </section>
+
+      </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- PRÓXIMO SORTEO / EN VIVO -->
+      @if (nextRaffle) {
+        <section class="panel next-raffle-card" [class.next-raffle-card--live]="isNextLive">
+
+          <!-- Fila superior: badge izquierda | countdown derecha -->
+          <div class="nrc-top-row">
+            @if (isNextLive) {
+              <span class="nrc-badge nrc-badge--live">
+                <span class="nrc-live-dot"></span>
+                SORTEO EN CURSO
+              </span>
+            } @else {
+              <span class="nrc-badge nrc-badge--upcoming">
+                <span class="nrc-upcoming-dot"></span>
+                PRÓXIMO SORTEO
+              </span>
+            }
+
+            <div class="nrc-clock-box">
+              <ion-icon name="timer-outline"></ion-icon>
+              <div class="nrc-time-info">
+                <span class="nrc-time">{{ countdownDisplay }}</span>
+                <small>TIEMPO RESTANTE</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuerpo: imagen izquierda | info derecha -->
+          <div class="nrc-body">
+
+            <!-- Imagen del sorteo -->
+            <div class="nrc-img-wrap">
+              @if (nextRaffle.imgUrl) {
+                <img class="nrc-img" [src]="nextRaffle.imgUrl" [alt]="nextRaffle.name" />
+              } @else {
+                <div class="nrc-img-placeholder">
+                  <ion-icon name="trophy-outline"></ion-icon>
+                </div>
+              }
+            </div>
+
+            <!-- Info derecha -->
+            <div class="nrc-info">
+              <p class="nrc-name">{{ nextRaffle.name }}</p>
+
+              @if (nextRafflePrize) {
+                <div class="nrc-prize-main">
+                  <span class="nrc-prize-label">
+                    <ion-icon name="trophy"></ion-icon>
+                    PREMIO MAYOR
+                  </span>
+                  <span class="nrc-prize-amount">₡{{ +nextRafflePrize | number }}</span>
+                </div>
+              }
+
+              <div class="nrc-registered">
+                <ion-icon name="people-outline"></ion-icon>
+                <span><strong>32</strong> registrados</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Precio + botón comprar -->
+          <div class="nrc-buy-wrap">
+            <div class="nrc-buy-price">
+              <small>POR SOLO</small>
+              <strong>₡{{ nextRaffleBuyPrice | number }}</strong>
+            </div>
+            <button class="nrc-buy-btn" type="button" (click)="playGame(nextRaffle)">
+              <ion-icon [name]="isNextLive ? 'sync-outline' : 'cart-outline'"></ion-icon>
+              {{ isNextLive ? 'RENOVAR CARTON' : 'COMPRAR CARTONES' }}
+            </button>
+          </div>
+
+          <!-- Footer del card -->
+          <div class="nrc-footer">
+            <div class="nrc-footer-pill">
+              <img src="assets/images/trebol.svg" alt="trebol" class="nrc-trebol" />
+              Todos los cartones tienen las mismas posibilidades de ganar.
+            </div>
+          </div>
+
+        </section>
+      }
+
+      <!-- JACKPOT -->
+      <section class="panel jackpot-card">
+
+  <h3>Jackpot progresivo</h3>
+  <div class="jackpot-divider"></div>
+
+  <h2><span class="currency-symbol">₡</span>{{ jackpotAmount | number:'1.2-2' }}</h2>
+
+  <div class="jackpot-divider"></div>
+
+  <h4>Próximos bingos</h4>
+
+  <div class="jackpot-list">
+    @for (item of upcomingRaffles; track item.uuid) {
+      <article class="jackpot-row">
+        <div class="jackpot-game">
+          <img class="jackpot-ball" src="assets/images/play.svg" alt="Bingo" />
+          <div>
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.date | tucanDate }}</span>
+          </div>
+        </div>
+        <b>₡{{ +$any(item).prize | number }}</b>
+      </article>
+    }
+    @if (upcomingRaffles.length === 0) {
+      <p class="jackpot-empty">Sin próximos bingos</p>
+    }
+  </div>
+
+  <app-tucan-button label="Ver todos los bingos" variant="green" />
+</section>
+
+      <!-- VIP -->
+      <section class="panel vip">
+
+        <img class="vip-bg" src="assets/images/club-vip.png" alt="Club VIP" />
+
+        <div class="vip-content">
+
+          <h3>
+            Club VIP
+          </h3>
+
+          <p class="vip-text">
+            Acumulá puntos y obtené beneficios exclusivos
+          </p>
+
+          <app-tucan-button label="Más información" variant="yellow">
+          </app-tucan-button>
+
+        </div>
+
+      </section>
+
+    </aside>
+
+    <!-- MAIN BOTTOM: games + steps -->
+    <div class="main-bottom">
+
+        <!-- GAMES -->
+        <section class="games-section">
+
+          <div class="section-title">
+
+            <h2>
+              Juega tus bingos
+              <span>favoritos</span>
+            </h2>
+
+
+            <a routerLink="/sorteos">Ver todos</a>
+
+          </div>
+
+          <div class="games-grid">
+
+            @for (raffle of raffles; track raffle.uuid) {
+
+            <article class="game-card" [class.game-card--live]="isRaffleLive(raffle)" (click)="playGame(raffle)" style="cursor:pointer">
+
+              @if (raffle.imgUrl) {
+                <img [src]="raffle.imgUrl" [alt]="raffle.name" />
+              } @else {
+                <div class="game-img-placeholder"></div>
+              }
+
+              <div class="game-overlay"></div>
+
+              @if (isRaffleLive(raffle)) {
+                <div class="game-live-badge">
+                  <span class="game-live-dot"></span>
+                  EN VIVO
+                </div>
+              }
+
+              <div class="game-content">
+
+                <h3>{{ raffle.name }}</h3>
+
+                <app-tucan-button label="Jugar" variant="green"
+                  (click)="$event.stopPropagation(); playGame(raffle)">
+                </app-tucan-button>
+
+              </div>
+
+            </article>
+
+            }
+
+            @if (raffles.length === 0) {
+              @for (i of [1,2,3,4,5]; track i) {
+                <article class="game-card game-card--skeleton"></article>
+              }
+            }
+
+          </div>
+
+        </section>
+
+        <!-- STEPS -->
+        <section class="steps">
+
+          @for (step of steps; track step.title; let i = $index) {
+
+          <article class="step-item">
+
+            <div class="step-left">
+
+              <div class="step-icon">
+                <img [src]="step.icon" [alt]="step.title" />
+              </div>
+
+              <div class="step-text">
+
+                <strong>
+                  {{ step.title }}
+                </strong>
+
+                <span>
+                  {{ step.subtitle }}
+                </span>
+
+              </div>
+
+            </div>
+
+            @if (i < steps.length - 1) { <div class="step-arrow">
+              ›
+      </div>
+
+      }
+
+      </article>
+
+      }
+
+    </section>
+
+    </div>
+
+    </section>
+<footer class="landing-footer">
+  <section class="footer-block payment-methods">
+    <span>Métodos de pago</span>
+
+    <div class="payment-logos">
+      <img class="payment" src="assets/images/visa.svg" alt="Visa" />
+      <img class="payment" src="assets/images/mastercard.svg" alt="Mastercard" />
+      <img class="payment apple" src="assets/images/apple-pay.svg" alt="Apple Pay" />
+      <strong class="payment text neteller">NETELLER</strong>
+      <strong class="payment text ymore">Y MÁS</strong>
+    </div>
+  </section>
+
+  <section class="footer-block social-links">
+    <span>Síguenos</span>
+
+    <div class="social-icons">
+      <img class="payment social" src="assets/images/facebook.svg" alt="Facebook" />
+      <img class="payment social" src="assets/images/instagram.svg" alt="Instagram" />
+<img class="payment social" src="assets/images/youtube.svg" alt="YouTube" />
+    </div>
+  </section>
+
+  <section class="footer-block responsible">
+    <span>Juega responsable</span>
+    <strong>18+</strong>
+  </section>
+</footer>

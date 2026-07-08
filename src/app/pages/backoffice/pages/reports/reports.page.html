@@ -1,0 +1,249 @@
+<section class="reports-page">
+
+  <!-- ── HEADER ── -->
+  <header class="section-header">
+    <div>
+      <h1>Reportes</h1>
+      <p>Visualizá métricas y registros de la plataforma.</p>
+    </div>
+  </header>
+
+  <!-- ── TABS ── -->
+  <mat-tab-group class="rp-tabs" (selectedTabChange)="onTabChange($event)">
+
+    <!-- ══════════════════ TAB 1: LISTA ══════════════════ -->
+    <mat-tab label="Lista">
+      <div class="rp-tab-body">
+
+        <!-- Filtros -->
+        <div class="rp-filters-card">
+          <div class="rp-filters-row">
+
+            <!-- Fecha inicio -->
+            <mat-form-field appearance="outline" class="rp-field">
+              <mat-label>Fecha inicio</mat-label>
+              <input matInput
+                [matDatepicker]="startPicker"
+                [(ngModel)]="startDate"
+                placeholder="dd/mm/aaaa"
+                readonly />
+              <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+              <mat-datepicker #startPicker></mat-datepicker>
+            </mat-form-field>
+
+            <!-- Fecha fin -->
+            <mat-form-field appearance="outline" class="rp-field">
+              <mat-label>Fecha fin</mat-label>
+              <input matInput
+                [matDatepicker]="endPicker"
+                [(ngModel)]="endDate"
+                [min]="startDate ?? undefined"
+                placeholder="dd/mm/aaaa"
+                readonly />
+              <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+              <mat-datepicker #endPicker></mat-datepicker>
+            </mat-form-field>
+
+            <!-- Cajero -->
+            <mat-form-field appearance="outline" class="rp-field rp-field--wide">
+              <mat-label>Cajero</mat-label>
+              <mat-select [(ngModel)]="selectedCashierUuid">
+                <mat-option value="">Todos</mat-option>
+                @if (loadingCashiers) {
+                  <mat-option disabled>Cargando cajeros...</mat-option>
+                }
+                @for (c of cashiers; track c.uuid) {
+                  <mat-option [value]="c.uuid">{{ c.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Botón Obtener -->
+            <button class="rp-search-btn" type="button"
+              [disabled]="!canSearch"
+              (click)="getReport()">
+              @if (loadingReport) {
+                <mat-spinner diameter="16" class="rp-btn-spinner"></mat-spinner>
+              } @else {
+                <mat-icon>search</mat-icon>
+              }
+              Obtener
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Error -->
+        @if (reportError) {
+          <p class="rp-error">
+            <mat-icon>error_outline</mat-icon>
+            {{ reportError }}
+          </p>
+        }
+
+        <!-- Loading -->
+        @if (loadingReport) {
+          <div class="rp-loading">
+            <mat-spinner diameter="44"></mat-spinner>
+            <p>Cargando reporte...</p>
+          </div>
+        }
+
+        <!-- Estado vacío inicial -->
+        @if (!reportLoaded && !loadingReport && !reportError) {
+          <div class="rp-empty-state">
+            <div class="rp-empty-icon-wrap">
+              <mat-icon>insert_chart_outlined</mat-icon>
+            </div>
+            <h3>Sin resultados aún</h3>
+            <p>Selecciona un cajero y un rango de fechas,<br>luego presiona <strong>Obtener</strong> para cargar el reporte.</p>
+          </div>
+        }
+
+        <!-- Tabla de resultados -->
+        @if (reportLoaded && !loadingReport) {
+          @if (reportEntries.length === 0) {
+            <div class="rp-empty-state">
+              <div class="rp-empty-icon-wrap rp-empty-icon-wrap--search">
+                <mat-icon>search_off</mat-icon>
+              </div>
+              <h3>Sin registros</h3>
+              <p>No se encontraron transacciones en el período seleccionado.</p>
+            </div>
+          } @else {
+            <div class="rp-table-card">
+
+              <!-- Meta -->
+              <div class="rp-table-meta">
+                <span class="rp-table-count">
+                  <mat-icon>receipt_long</mat-icon>
+                  {{ reportEntries.length }} registro{{ reportEntries.length !== 1 ? 's' : '' }}
+                </span>
+              </div>
+
+              <!-- Tabla -->
+              <div class="rp-table-wrap">
+                <table mat-table [dataSource]="reportEntries" class="rp-table">
+
+                  <!-- Sorteo -->
+                  <ng-container matColumnDef="raffle">
+                    <th mat-header-cell *matHeaderCellDef>Sorteo</th>
+                    <td mat-cell *matCellDef="let row">
+                      <span class="rp-raffle-name">{{ row.raffle }}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Cliente -->
+                  <ng-container matColumnDef="customer">
+                    <th mat-header-cell *matHeaderCellDef>Cliente</th>
+                    <td mat-cell *matCellDef="let row">{{ row.customer }}</td>
+                  </ng-container>
+
+                  <!-- Monto -->
+                  <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef class="rp-cell-center">Monto</th>
+                    <td mat-cell *matCellDef="let row" class="rp-amount-cell rp-cell-center">
+                      {{ row.amount | number }}
+                      <mat-icon class="rp-coin-icon">monetization_on</mat-icon>
+                    </td>
+                  </ng-container>
+
+                  <!-- Comisión -->
+                  <ng-container matColumnDef="comission">
+                    <th mat-header-cell *matHeaderCellDef class="rp-cell-center">Comisión</th>
+                    <td mat-cell *matCellDef="let row" class="rp-cell-center">
+                      {{ row.comission != null ? (row.comission | number) : '—' }}
+                    </td>
+                  </ng-container>
+
+                  <!-- Fecha -->
+                  <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef class="rp-cell-center">Fecha</th>
+                    <td mat-cell *matCellDef="let row" class="rp-date-cell rp-cell-center">
+                      {{ row.date | tucanDate }}
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+                </table>
+              </div>
+
+              <!-- Resumen total -->
+              <div class="rp-table-summary">
+                <span>Total registros: <strong>{{ reportEntries.length }}</strong></span>
+                <div class="rp-summary-totals">
+                  <span class="rp-summary-amount rp-summary-amount--commission">
+                    Comisión:
+                    <strong>{{ totalComission | number }}</strong>
+                  </span>
+                  <span class="rp-summary-amount">
+                    Total:
+                    <strong>{{ totalAmount | number }}</strong>
+                    <mat-icon>monetization_on</mat-icon>
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          }
+        }
+
+      </div>
+    </mat-tab>
+
+    <!-- ══════════════════ TAB 2: GRÁFICO ══════════════════ -->
+    <mat-tab label="Gráfico">
+      <div class="rp-tab-body">
+
+        <section class="stats-grid">
+          @for (stat of stats; track stat.label) {
+            <article class="stat-card">
+              <mat-icon>{{ stat.icon }}</mat-icon>
+              <div>
+                <strong>{{ stat.value }}</strong>
+                <span>{{ stat.label }}</span>
+              </div>
+            </article>
+          }
+        </section>
+
+        <section class="chart-card main-chart">
+          <div class="chart-title">
+            <h2>Solicitudes</h2>
+            <p>Aprobadas y rechazadas</p>
+          </div>
+          <div class="chart-container large">
+            <canvas #lineChart></canvas>
+          </div>
+        </section>
+
+        <section class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-title">
+              <h2>Últimos 7 días</h2>
+              <p>Solicitudes de créditos</p>
+            </div>
+            <div class="chart-container">
+              <canvas #barChart></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-title">
+              <h2>Categorías activas</h2>
+              <p>Distribución general</p>
+            </div>
+            <div class="chart-container">
+              <canvas #doughnutChart></canvas>
+            </div>
+          </article>
+        </section>
+
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+</section>

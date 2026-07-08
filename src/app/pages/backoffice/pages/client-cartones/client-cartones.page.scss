@@ -1,0 +1,396 @@
+$gold:       #f6c339;
+$gold-dim:   rgba(246, 195, 57, 0.18);
+$green-dark: #063d16;
+$green-mid:  #1c8c31;
+$surface:    #ffffff;
+$radius:     16px;
+$shadow:     0 4px 24px rgba(6, 20, 10, 0.08);
+
+// ── Página ─────────────────────────────────────────────
+.cc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 100px;
+}
+
+// ── Loading / Error ─────────────────────────────────────
+.cc-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.cc-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d63031;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-montserrat);
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+// ── Tarjeta del cliente ─────────────────────────────────
+.cc-client-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: $surface;
+  border-radius: $radius;
+  border: 1px solid rgba(6, 61, 22, 0.08);
+  box-shadow: $shadow;
+  padding: 18px 20px;
+}
+
+.cc-client-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(6, 61, 22, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  mat-icon { color: $green-dark; font-size: 22px; width: 22px; height: 22px; }
+}
+
+.cc-client-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.cc-client-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: $green-dark;
+  font-family: var(--font-montserrat);
+}
+
+.cc-client-email {
+  font-size: 12px;
+  color: rgba(6, 61, 22, 0.5);
+}
+
+// ── Slider de sorteos ───────────────────────────────────
+.cc-slider-section {
+  background: $surface;
+  border-radius: $radius;
+  border: 1px solid rgba(6, 61, 22, 0.08);
+  box-shadow: $shadow;
+  padding: 20px;
+  user-select: none;
+}
+
+.cc-slider {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  padding-bottom: 6px;
+
+  &:active { cursor: grabbing; }
+  &::-webkit-scrollbar        { height: 4px; }
+  &::-webkit-scrollbar-track  { background: transparent; }
+  &::-webkit-scrollbar-thumb  { background: rgba(246,195,57,0.35); border-radius: 4px; }
+}
+
+.cc-slide {
+  position: relative;
+  flex: 0 0 260px;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  scroll-snap-align: start;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  background: #f0f2f4;
+
+  &:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(6,20,10,0.12); }
+
+  &--active {
+    border-color: $gold;
+    box-shadow: 0 0 0 3px rgba(246,195,57,0.25), 0 8px 24px rgba(6,20,10,0.12);
+    .cc-slide-name { background: linear-gradient(to right, #157526, $green-dark); }
+  }
+
+  @media (max-width: 600px) { flex: 0 0 200px; height: 130px; }
+}
+
+.cc-slide-img {
+  width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+}
+
+.cc-slide-empty {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  color: rgba(6,61,22,0.25);
+  mat-icon { font-size: 40px; width: 40px; height: 40px; }
+}
+
+.cc-slide-name {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 6px 10px;
+  background: rgba(6,20,10,0.6);
+  color: #fff; font-size: 11px; font-weight: 700; text-align: center;
+  backdrop-filter: blur(4px); transition: background 0.2s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.cc-slide-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: $gold;
+  color: $green-dark;
+  font-size: 11px;
+  font-weight: 900;
+  min-width: 22px; height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  pointer-events: none;
+}
+
+.cc-empty-msg {
+  color: rgba(6, 61, 22, 0.4); font-size: 13px;
+  text-align: center; padding: 24px 0; margin: 0;
+}
+
+// ── Grid de cartones ────────────────────────────────────
+.cc-cards-section {
+  background: $surface;
+  border-radius: $radius;
+  border: 1px solid rgba(6, 61, 22, 0.08);
+  box-shadow: $shadow;
+  padding: 20px;
+  animation: slideDown 0.18s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.cc-cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+// ── Cartón individual ───────────────────────────────────
+.cc-card {
+  position: relative;
+  background: #fdfaf2;
+  border-radius: 12px;
+  border: 2px solid rgba(246, 195, 57, 0.5);
+  box-shadow: 0 4px 16px rgba(6, 20, 10, 0.08);
+  padding: 10px;
+  cursor: zoom-in;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(6, 20, 10, 0.14);
+    border-color: $gold;
+  }
+}
+
+.cc-card-badge {
+  font-family: var(--font-montserrat);
+  font-size: 10px;
+  font-weight: 800;
+  color: $green-dark;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: center;
+  background: $gold-dim;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+// ── Grilla BINGO ────────────────────────────────────────
+.cc-bingo-wrap {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid $green-mid;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.cc-bingo-header {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: $green-mid;
+
+  span {
+    font-family: var(--font-bebas);
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: $gold;
+    text-align: center;
+    padding: 3px 0 2px;
+    border-right: 1px solid rgba(255,255,255,0.15);
+
+    &:last-child { border-right: none; }
+  }
+}
+
+.cc-bingo-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid rgba(28, 140, 49, 0.15);
+}
+
+.cc-bingo-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-montserrat);
+  font-size: 10px;
+  font-weight: 900;
+  color: $green-dark;
+  background: #fdfaf2;
+  border-right: 1px solid rgba(28, 140, 49, 0.15);
+
+  &:last-child { border-right: none; }
+
+  &.cc-bingo-free {
+    background: $gold-dim;
+    color: #a07a00;
+    font-size: 14px;
+  }
+}
+
+// ── Modificador zoom (cartón más grande) ─────────────────
+.cc-bingo-wrap--zoom {
+  border-width: 3px;
+
+  .cc-bingo-header span {
+    font-size: 28px;
+    padding: 8px 0 6px;
+  }
+
+  .cc-bingo-cell {
+    font-size: 20px;
+
+    &.cc-bingo-free { font-size: 28px; }
+  }
+}
+
+// ── Footer / botón regresar ─────────────────────────────
+.cc-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.cc-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(6, 61, 22, 0.2);
+  background: $surface;
+  color: $green-dark;
+  font-family: var(--font-montserrat);
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+
+  &:hover { background: $gold-dim; transform: translateY(-1px); }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+// ── Zoom overlay ─────────────────────────────────────────
+.cc-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  animation: cc-fadeIn 0.15s ease;
+}
+
+@keyframes cc-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.cc-zoom-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+
+  &:hover { background: rgba(255, 255, 255, 0.25); }
+}
+
+.cc-zoom-card {
+  background: $surface;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 300px;
+
+  @media (max-width: 480px) { min-width: 280px; padding: 14px; }
+}
+
+.cc-zoom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cc-zoom-badge {
+  font-family: var(--font-montserrat);
+  font-size: 12px;
+  font-weight: 800;
+  color: $green-dark;
+  background: $gold-dim;
+  padding: 4px 12px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.cc-zoom-raffle {
+  font-family: var(--font-montserrat);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(6, 61, 22, 0.6);
+  text-align: right;
+  flex: 1;
+}

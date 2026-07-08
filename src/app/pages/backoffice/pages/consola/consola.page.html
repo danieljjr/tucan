@@ -1,0 +1,135 @@
+<div class="tbl-page">
+
+  <!-- HEADER -->
+  <div class="tbl-header">
+    <div class="tbl-header-top">
+      <div>
+        <h1>Consola</h1>
+        <p>Selecciona un sorteo para iniciarlo y controlarlo en vivo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  @if (loading) {
+    <div class="consola-loading">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+  }
+
+  <!-- GRID -->
+  @if (!loading && raffles.length > 0) {
+    <div class="raffle-grid">
+      @for (raffle of raffles; track raffle.uuid) {
+        <article
+          class="raffle-thumb"
+          [class.raffle-thumb--selected]="selected?.uuid === raffle.uuid"
+          (click)="select(raffle)"
+        >
+          @if (raffle.imgUrl) {
+            <img [src]="raffle.imgUrl" [alt]="raffle.name" class="raffle-thumb-img" />
+          } @else {
+            <div class="raffle-thumb-placeholder">
+              <mat-icon>confirmation_number</mat-icon>
+            </div>
+          }
+          <div class="raffle-thumb-overlay"></div>
+          <div class="raffle-thumb-footer">
+            <span class="raffle-thumb-name">{{ raffle.name }}</span>
+            <span class="status" [class]="statusClass(resolveStatus(raffle))">{{ resolveStatus(raffle) }}</span>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (!loading && raffles.length === 0 && !error) {
+    <div class="consola-empty">
+      <mat-icon>confirmation_number</mat-icon>
+      <p>No hay sorteos disponibles.</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="consola-empty">
+      <mat-icon>error_outline</mat-icon>
+      <p>Error al cargar los sorteos.</p>
+    </div>
+  }
+
+  <!-- DETAIL PANEL -->
+  @if (selected) {
+    <div class="raffle-detail">
+
+      <div class="raffle-detail-header">
+        @if (selected.imgUrl) {
+          <img [src]="selected.imgUrl" [alt]="selected.name" class="detail-img" />
+        } @else {
+          <div class="detail-img-placeholder">
+            <mat-icon>confirmation_number</mat-icon>
+          </div>
+        }
+        <div class="raffle-detail-meta">
+          <h2>{{ selected.name }}</h2>
+          <span class="status" [class]="statusClass(resolveStatus(selected))">{{ resolveStatus(selected) }}</span>
+        </div>
+      </div>
+
+      <div class="raffle-detail-info">
+        <div class="detail-item">
+          <span class="detail-label"><mat-icon>event</mat-icon> Fecha</span>
+          <strong>{{ selected.date | tucanDate }}</strong>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label"><mat-icon>monetization_on</mat-icon> Costo</span>
+          <strong>₡{{ selected.cost | number }}</strong>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label"><mat-icon>confirmation_number</mat-icon> Cartones</span>
+          <strong>{{ selected.qty }}</strong>
+        </div>
+        @if (selected.changeAmount != null) {
+          <div class="detail-item">
+            <span class="detail-label"><mat-icon>sync</mat-icon> Cambio de cartón</span>
+            <strong>₡{{ selected.changeAmount | number }}</strong>
+          </div>
+        }
+        @if (selected.typeName) {
+          <div class="detail-item">
+            <span class="detail-label">Tipo</span>
+            <strong>{{ selected.typeName }}</strong>
+          </div>
+        }
+      </div>
+
+      <!-- PREMIOS: click para elegir cuál se sortea al iniciar (verde) -->
+      @if (sortedPrizes(selected).length) {
+        <div class="detail-prizes">
+          @for (p of sortedPrizes(selected); track p.order) {
+            <button type="button" class="prize-chip" [class.prize-chip--next]="isNextPrize(p)" (click)="selectPrize(p)">
+              <span class="prize-chip-type">
+                <mat-icon>emoji_events</mat-icon>
+                {{ winningTypeName(p.type) }}
+              </span>
+              <strong>₡{{ +p.prize | number }}</strong>
+              @if (isNextPrize(p)) {
+                <span class="prize-chip-badge">A sortear</span>
+              }
+            </button>
+          }
+        </div>
+      }
+
+      <button class="btn-start" (click)="startRaffle()" [disabled]="starting">
+        @if (starting) {
+          <mat-spinner diameter="16" color="accent"></mat-spinner>
+        } @else {
+          <mat-icon>play_arrow</mat-icon>
+        }
+        {{ starting ? 'Iniciando...' : 'Iniciar sorteo' }}
+      </button>
+
+    </div>
+  }
+
+</div>
